@@ -40,6 +40,10 @@ async function live<T>(load: () => Promise<T>): Promise<Live<T>> {
     console.error("[football-data]", err instanceof Error ? err.message : err);
     if (fd && !process.env.FOOTBALL_DATA_API_KEY) return { ok: false, reason: "missing-key" };
     if (fd && (fd.status === 401 || fd.status === 403)) return { ok: false, reason: "not-in-plan" };
+    // At build time there's no "last good page" to fall back on, and failing the whole
+    // deploy over a rate limit would be worse — render the notice; ISR refreshes it in ~1 min.
+    if (process.env.NEXT_PHASE === "phase-production-build")
+      return { ok: false, reason: "unavailable" };
     throw err;
   }
 }

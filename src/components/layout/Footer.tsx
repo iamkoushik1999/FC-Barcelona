@@ -3,6 +3,7 @@ import { FaGithub } from "react-icons/fa6";
 import { Monogram } from "@/components/art/Monogram";
 import { Container } from "@/components/ui/Container";
 import { AUTHOR } from "@/lib/utils";
+import { AnthemQuote } from "./AnthemQuote";
 import { navLinks } from "./nav";
 
 export function Footer() {
@@ -38,16 +39,7 @@ export function Footer() {
           </ul>
         </div>
 
-        <div>
-          <p className="eyebrow mb-4">Cant del Barça</p>
-          <blockquote className="font-display text-chalk/90 text-2xl leading-tight uppercase">
-            “Tot el camp
-            <br />
-            és un clam,
-            <br />
-            som la gent blaugrana.”
-          </blockquote>
-        </div>
+        <AnthemQuote />
       </Container>
 
       <div className="border-t border-white/10">
