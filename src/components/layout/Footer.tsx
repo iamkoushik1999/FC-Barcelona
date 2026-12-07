@@ -1,0 +1,71 @@
+import Link from "next/link";
+import { Monogram } from "@/components/art/Monogram";
+import { Container } from "@/components/ui/Container";
+import { navLinks } from "./nav";
+
+export function Footer() {
+  return (
+    <footer className="relative mt-32 overflow-hidden border-t border-white/10">
+      <div aria-hidden className="stripes h-1.5 w-full" />
+      <Container className="grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
+          <div className="flex items-center gap-3">
+            <Monogram className="h-11 w-11" />
+            <span className="font-display text-3xl font-extrabold uppercase">Blaugrana</span>
+          </div>
+          <p className="text-mist mt-5 max-w-sm text-sm leading-relaxed">
+            A fan-made corner of the internet for FC Barcelona&apos;s men&apos;s first team. Built
+            by a culer, for culers — fixtures, squad, transfers, history and the occasional
+            over-emotional match report.
+          </p>
+        </div>
+
+        <div>
+          <p className="eyebrow mb-4">Navega</p>
+          <ul className="space-y-2">
+            {navLinks.map((l) => (
+              <li key={l.href}>
+                <Link
+                  href={l.href}
+                  className="text-mist hover:text-chalk text-sm transition-colors"
+                >
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <p className="eyebrow mb-4">Cant del Barça</p>
+          <blockquote className="font-display text-chalk/90 text-2xl leading-tight uppercase">
+            “Tot el camp
+            <br />
+            és un clam,
+            <br />
+            som la gent blaugrana.”
+          </blockquote>
+        </div>
+      </Container>
+
+      <div className="border-t border-white/10">
+        <Container className="text-mist/80 flex flex-col gap-3 py-6 text-xs sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            Unofficial fan site. Not affiliated with, endorsed by or connected to FC Barcelona. All
+            club names and marks belong to their owners.
+          </p>
+          <p className="font-mono tracking-widest uppercase">
+            Visca el Barça · {new Date().getFullYear()}
+          </p>
+        </Container>
+      </div>
+
+      <p
+        aria-hidden
+        className="font-display pointer-events-none text-center text-[18vw] leading-[0.8] font-extrabold text-white/[0.035] uppercase select-none"
+      >
+        Força Barça
+      </p>
+    </footer>
+  );
+}
