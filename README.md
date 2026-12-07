@@ -59,12 +59,14 @@ Everything is plain TypeScript in `src/data/`. There's no CMS or database.
 
 The countdown, form guide, ticker and the upcoming/results split are worked out in the visitor's browser from these files, so they stay correct between deploys.
 
-## Deploying to Netlify
+## Deploying
 
-1. Push the project to GitHub.
-2. In Netlify, choose **Add new site → Import from Git**. `netlify.toml` already sets the build command (`npm run build`) and publish folder (`out`).
-3. Under **Site settings → Environment variables**, set `NEXT_PUBLIC_SITE_URL` to your live URL (see `.env.example`). The canonical links, sitemap and Open Graph tags all use it.
-4. Submit `https://<your-site>/sitemap.xml` in Google Search Console.
+**Vercel (current host).** Import the repo and Vercel detects Next.js on its own. Every push to `main` deploys. `vercel.json` adds the cache and security headers.
+The site URL comes from Vercel's production domain automatically. If you add a custom domain, set `NEXT_PUBLIC_SITE_URL` in **Project → Settings → Environment Variables** and redeploy.
+
+**Netlify (alternative).** `netlify.toml` is ready: import the repo and set `NEXT_PUBLIC_SITE_URL`.
+
+After the first deploy, submit `https://<your-domain>/sitemap.xml` in Google Search Console.
 
 ## Images and legal
 

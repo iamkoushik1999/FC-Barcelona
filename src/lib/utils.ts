@@ -2,8 +2,15 @@ import { clsx, type ClassValue } from "clsx";
 
 export const cn = (...inputs: ClassValue[]) => clsx(inputs);
 
+/**
+ * Canonical origin used for the sitemap, robots.txt, canonical links and JSON-LD.
+ * Priority: explicit env var → Vercel's production domain (set automatically) → localhost.
+ */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://blaugrana.netlify.app"
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000")
 ).replace(/\/$/, "");
 
 export const SITE_NAME = "Blaugrana";
