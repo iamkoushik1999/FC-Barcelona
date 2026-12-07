@@ -12,6 +12,13 @@ export class FootballDataError extends Error {
 }
 
 /**
+ * Last good response per path, kept in the server instance's memory. If the
+ * provider rate-limits us (429) or blips, we serve this instead of replacing
+ * good data on the page with an error notice.
+ */
+const lastGood = new Map<string, unknown>();
+
+/**
  * Cached GET against football-data.org.
  *
  * Every response goes through Next's data cache with a per-resource revalidate
@@ -22,18 +29,28 @@ export async function fdGet<T>(path: string, revalidate: number): Promise<T> {
   const key = process.env.FOOTBALL_DATA_API_KEY;
   if (!key) throw new FootballDataError("FOOTBALL_DATA_API_KEY is not set");
 
-  const res = await fetch(`${BASE}${path}`, {
-    headers: { "X-Auth-Token": key },
-    next: { revalidate, tags: ["football-data"] },
-    signal: AbortSignal.timeout(10_000),
-  });
+  try {
+    const res = await fetch(`${BASE}${path}`, {
+      headers: { "X-Auth-Token": key },
+      next: { revalidate, tags: ["football-data"] },
+      signal: AbortSignal.timeout(10_000),
+    });
 
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw new FootballDataError(
-      `football-data ${res.status} on ${path}: ${body.slice(0, 200)}`,
-      res.status,
-    );
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      throw new FootballDataError(
+        `football-data ${res.status} on ${path}: ${body.slice(0, 200)}`,
+        res.status,
+      );
+    }
+    const data = (await res.json()) as T;
+    lastGood.set(path, data);
+    return data;
+  } catch (err) {
+    if (lastGood.has(path)) {
+      console.warn("[football-data] serving last good data for", path, "—", (err as Error).message);
+      return lastGood.get(path) as T;
+    }
+    throw err;
   }
-  return res.json() as Promise<T>;
 }

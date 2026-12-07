@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CompetitionTag } from "@/components/fixtures/CompetitionTag";
 import { TeamBadge } from "@/components/fixtures/TeamBadge";
-import { LIVE } from "@/lib/config";
+import { useLiveFeed, type LiveFeed } from "@/hooks/useLiveFeed";
+import { liveLabel } from "@/lib/fixtures";
 import { formatDate, formatKickoff } from "@/lib/utils";
 import type { Fixture } from "@/types";
 
@@ -23,47 +24,6 @@ function useNow(interval = 1000) {
   return now;
 }
 
-/**
- * Keeps the featured match fresh while the tab is open. Polls our own cached
- * /api/live endpoint (never the provider directly): every 30s while the match is
- * live or about to start, every 5 minutes otherwise, and not at all while the
- * tab is hidden.
- */
-function useLiveMatch(initial?: Fixture) {
-  const [match, setMatch] = useState(initial);
-
-  useEffect(() => {
-    let cancelled = false;
-    const soon = (m?: Fixture) =>
-      !!m && (m.status === "live" || +new Date(m.date) - Date.now() < 15 * 60_000);
-
-    const timer = setTimeout(
-      async () => {
-        if (document.hidden) {
-          // Re-arm by "changing" nothing: a fresh object re-runs this effect.
-          if (!cancelled) setMatch((m) => (m ? { ...m } : m));
-          return;
-        }
-        try {
-          const res = await fetch("/api/live/", { cache: "no-store" });
-          const body = res.ok ? ((await res.json()) as { match?: Fixture }) : null;
-          if (!cancelled) setMatch((m) => (body ? body.match : m ? { ...m } : m));
-        } catch {
-          if (!cancelled) setMatch((m) => (m ? { ...m } : m));
-        }
-      },
-      soon(match) ? LIVE.pollMs : 5 * 60_000,
-    );
-
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [match]);
-
-  return match;
-}
-
 function split(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000));
   return {
@@ -76,7 +36,8 @@ function split(ms: number) {
 
 export function NextMatch({ initial }: { initial?: Fixture }) {
   const now = useNow();
-  const next = useLiveMatch(initial);
+  const [seed] = useState<LiveFeed>(() => ({ match: initial ?? null, recent: null }));
+  const next = useLiveFeed(seed)?.match ?? undefined;
 
   if (!next) {
     return (
@@ -135,7 +96,7 @@ export function NextMatch({ initial }: { initial?: Fixture }) {
               <div className="flex items-center gap-3">
                 <span className="animate-pulse-dot h-3 w-3 rounded-full bg-[#ff3b6b]" />
                 <span className="font-mono text-xs tracking-[0.2em] text-[#ff8aa8] uppercase">
-                  Live
+                  {liveLabel(next)}
                 </span>
               </div>
               <p className="font-display mt-3 text-8xl font-extrabold tabular-nums">

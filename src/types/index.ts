@@ -57,6 +57,13 @@ export interface Fixture {
   stadium?: string;
   /** Present once the match has started: [Barça, opponent]. */
   score?: [number, number];
+  /** Half-time score, Barça first. */
+  halfTimeScore?: [number, number];
+  /** Live only: true during the interval. */
+  halfTime?: boolean;
+  /** Live only, and only on API plans that provide it. */
+  minute?: number;
+  referee?: string;
 }
 
 export interface StandingRow {

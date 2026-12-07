@@ -30,7 +30,11 @@ export interface FDMatch {
   score: {
     winner: string | null;
     fullTime: { home: number | null; away: number | null };
+    halfTime?: { home: number | null; away: number | null };
   };
+  /** Not provided on the free plan; used when present. */
+  minute?: number | null;
+  referees?: { name: string; type?: string }[];
 }
 
 export interface FDMatchesResponse {

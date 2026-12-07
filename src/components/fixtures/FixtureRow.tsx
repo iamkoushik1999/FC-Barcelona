@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Fixture } from "@/types";
 import { outcome } from "@/lib/fixtures";
 import { cn, formatDate, formatKickoff } from "@/lib/utils";
@@ -86,6 +87,11 @@ export function FixtureRow({ fixture: f }: { fixture: Fixture }) {
           <span className="text-mist font-mono text-[0.65rem] tracking-widest uppercase">
             {f.round}
           </span>
+          {f.status === "finished" && (
+            <span className="text-mist group-hover:text-senyera font-mono text-[0.6rem] tracking-widest uppercase transition-colors">
+              Share ↗
+            </span>
+          )}
           {result && (
             <span
               className={cn(
@@ -98,6 +104,11 @@ export function FixtureRow({ fixture: f }: { fixture: Fixture }) {
           )}
         </div>
       </div>
+      <Link
+        href={`/match/${f.id}/`}
+        aria-label={`${left.name} v ${right.name} — match page`}
+        className="absolute inset-0 rounded-2xl"
+      />
     </article>
   );
 }

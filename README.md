@@ -36,6 +36,13 @@ Get a free API key at <https://www.football-data.org/client/register>.
 
 **When a source is down**, that block shows a small notice and the rest of the page still renders.
 
+### Live matches and sharing results
+
+- **Live score.** While Barça are playing, a floating bar appears on every page (`LIVE · Barça 2–1 Man City`), and the home page and match page scores update every 30 s without a reload. The free plan sends the score and live/half-time status, but not the match minute or goal scorers, so those aren't shown. Scores can lag a few minutes.
+- **Match pages.** Every fixture links to `/match/<id>/`, which shows the score, half-time score, venue and referee.
+- **Sharing.** Finished matches get a share panel: the native share sheet (sends the image itself on phones), WhatsApp, X, Facebook, Telegram, Reddit, copy link, and PNG downloads. For a few hours after full time, the floating bar shows the result with a Share button.
+- **Share images.** `/api/share-image/<id>/` renders a 1200×630 result card (also the Open Graph image, so pasted links preview properly). Add `?format=square` for a 1080×1080 version for Instagram. Fonts are in `assets/fonts` (SIL OFL).
+
 ### What's still written by hand
 
 - `src/data/players.ts`: fan-written bios, La Masia pathway and captaincy, matched onto live squad players by name (with `aliases` for API name variants). Also used as the fallback squad.

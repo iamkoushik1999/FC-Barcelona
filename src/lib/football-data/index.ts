@@ -26,18 +26,21 @@ import { fdGet, FootballDataError } from "./client";
 
 /* ------------------------------------------------------------------ helpers */
 
+/**
+ * Permanent problems (no key, resource not in the plan) become a `Live` failure
+ * that pages render as a notice. Temporary ones (rate limit, timeout, 5xx) are
+ * re-thrown on purpose: when a background ISR refresh throws, Next keeps serving
+ * the last good page instead of caching an error state.
+ */
 async function live<T>(load: () => Promise<T>): Promise<Live<T>> {
   try {
     return { ok: true, data: await load(), fetchedAt: new Date().toISOString() };
   } catch (err) {
-    const reason =
-      err instanceof FootballDataError && !process.env.FOOTBALL_DATA_API_KEY
-        ? "missing-key"
-        : err instanceof FootballDataError && (err.status === 403 || err.status === 401)
-          ? "not-in-plan"
-          : "unavailable";
+    const fd = err instanceof FootballDataError ? err : undefined;
     console.error("[football-data]", err instanceof Error ? err.message : err);
-    return { ok: false, reason };
+    if (fd && !process.env.FOOTBALL_DATA_API_KEY) return { ok: false, reason: "missing-key" };
+    if (fd && (fd.status === 401 || fd.status === 403)) return { ok: false, reason: "not-in-plan" };
+    throw err;
   }
 }
 
@@ -81,6 +84,10 @@ function toFixture(m: FDMatch): Fixture {
   const status = STATUS[m.status] ?? "scheduled";
   const { home: h, away: a } = m.score.fullTime;
   const hasScore = h !== null && a !== null && (status === "live" || status === "finished");
+  // At kick-off the API may still report null; a live match is 0–0 until told otherwise.
+  const live = status === "live";
+  const ht = m.score.halfTime;
+  const ours = <T>(x: T, y: T): [T, T] => (home ? [x, y] : [y, x]);
 
   return {
     id: String(m.id),
@@ -97,7 +104,14 @@ function toFixture(m: FDMatch): Fixture {
     barcaCrest: us.crest ?? undefined,
     venue: home ? "home" : "away",
     stadium: m.venue ?? (home ? "Spotify Camp Nou" : undefined),
-    score: hasScore ? (home ? [h!, a!] : [a!, h!]) : undefined,
+    score: hasScore ? ours(h!, a!) : live ? [0, 0] : undefined,
+    halfTimeScore:
+      ht && ht.home !== null && ht.away !== null && status === "finished"
+        ? ours(ht.home, ht.away)
+        : undefined,
+    halfTime: live && m.status === "PAUSED",
+    minute: live && m.minute ? m.minute : undefined,
+    referee: m.referees?.find((r) => !r.type || r.type === "REFEREE")?.name,
   };
 }
 
@@ -236,3 +250,9 @@ export const getScorers = cache(() =>
       }));
   }),
 );
+
+/** One match by id, from the cached season list (no extra API call). */
+export const getMatch = async (id: string) => {
+  const res = await getMatches();
+  return res.ok ? { ...res, data: res.data.find((f) => f.id === id) } : res;
+};

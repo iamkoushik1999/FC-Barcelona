@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
-import { getSquad } from "@/lib/football-data";
+import { getMatches, getSquad } from "@/lib/football-data";
 import { SITE_URL } from "@/lib/utils";
 
-export const revalidate = 86400;
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const { players } = await getSquad();
+  const [{ players }, matches] = await Promise.all([getSquad(), getMatches()]);
+  const played = matches.ok ? matches.data.filter((f) => f.status === "finished") : [];
   const pages: [string, number, MetadataRoute.Sitemap[number]["changeFrequency"]][] = [
     ["/", 1, "hourly"],
     ["/fixtures/", 0.9, "hourly"],
@@ -27,6 +28,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: "monthly" as const,
       priority: 0.5,
+    })),
+    ...played.map((f) => ({
+      url: `${SITE_URL}/match/${f.id}/`,
+      lastModified: new Date(f.date),
+      changeFrequency: "yearly" as const,
+      priority: 0.4,
     })),
   ];
 }
