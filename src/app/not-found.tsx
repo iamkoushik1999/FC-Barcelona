@@ -1,22 +1,31 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Container } from "@/components/ui/Container";
+import { primaryBtn, SECTION_LINKS, StatusPage } from "@/components/ui/StatusPage";
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  robots: { index: false },
+};
 
 export default function NotFound() {
   return (
-    <Container className="flex min-h-[80svh] flex-col items-start justify-center pt-32">
-      <p className="eyebrow mb-4">Fora de joc</p>
-      <h1 className="text-[9rem] leading-none font-extrabold sm:text-[14rem]">
-        4<span className="text-grana">0</span>4
-      </h1>
-      <p className="text-mist mt-4 max-w-md text-lg">
-        Offside. The page you were looking for has been flagged — VAR could not find it either.
-      </p>
-      <Link
-        href="/"
-        className="bg-chalk text-night hover:bg-senyera mt-8 rounded-full px-7 py-3.5 font-mono text-xs tracking-[0.18em] uppercase transition-colors"
-      >
-        Back to the Camp Nou
-      </Link>
-    </Container>
+    <StatusPage
+      eyebrow="Fora de joc · 404"
+      size="digits"
+      title={
+        <>
+          4<span className="text-grana">0</span>4
+        </>
+      }
+      actions={
+        <Link href="/" className={primaryBtn}>
+          Back to the Camp Nou
+        </Link>
+      }
+      links={SECTION_LINKS}
+    >
+      Offside. The page you were looking for has been flagged, and VAR couldn&apos;t find it either.
+      The link may be old, or the address may have a typo.
+    </StatusPage>
   );
 }

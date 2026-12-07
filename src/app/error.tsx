@@ -1,32 +1,110 @@
 "use client";
 
 import Link from "next/link";
-import { Container } from "@/components/ui/Container";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { primaryBtn, secondaryBtn, StatusPage } from "@/components/ui/StatusPage";
 
-/** Shown only if a page has never rendered successfully and its data source is down. */
-export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
-  return (
-    <Container className="flex min-h-[80svh] flex-col items-start justify-center pt-32">
-      <p className="eyebrow mb-4">Temps mort</p>
-      <h1 className="text-7xl font-extrabold sm:text-9xl">Time-out</h1>
-      <p className="text-mist mt-4 max-w-md text-lg">
-        The live data feed is catching its breath. Give it a few seconds and try again.
-      </p>
-      <div className="mt-8 flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={reset}
-          className="bg-chalk text-night hover:bg-senyera rounded-full px-7 py-3.5 font-mono text-xs tracking-[0.18em] uppercase transition-colors"
-        >
+const AUTO_RETRY_SECONDS = 20;
+
+/**
+ * Shown when a page can't render, usually because the data feed is rate-limited
+ * or down and there's no cached copy yet. Retries automatically (feeds recover
+ * within a minute), and straight away when an offline visitor reconnects.
+ */
+export default function ErrorPage({
+  error,
+  retry,
+}: {
+  error: Error & { digest?: string };
+  retry: () => void;
+}) {
+  const [offline, setOffline] = useState(false);
+  const [seconds, setSeconds] = useState(AUTO_RETRY_SECONDS);
+  const [retrying, setRetrying] = useState(false);
+
+  const doRetry = useCallback(() => {
+    setRetrying(true);
+    retry(); // re-fetches the server data and re-renders the page
+  }, [retry]);
+
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
+
+  // Track connectivity: offline visitors get a different message and an instant retry on reconnect.
+  useEffect(() => {
+    const update = () => setOffline(!navigator.onLine);
+    const back = () => {
+      setOffline(false);
+      doRetry();
+    };
+    const t = setTimeout(update, 0);
+    window.addEventListener("offline", update);
+    window.addEventListener("online", back);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("offline", update);
+      window.removeEventListener("online", back);
+    };
+  }, [doRetry]);
+
+  // Count down to an automatic retry; paused while offline or the tab is hidden.
+  const remaining = useRef(AUTO_RETRY_SECONDS);
+  useEffect(() => {
+    if (offline || retrying) return;
+    const id = setInterval(() => {
+      if (document.hidden) return;
+      remaining.current -= 1;
+      if (remaining.current <= 0) {
+        clearInterval(id);
+        doRetry();
+      } else {
+        setSeconds(remaining.current);
+      }
+    }, 1000);
+    return () => clearInterval(id);
+  }, [offline, retrying, doRetry]);
+
+  return offline ? (
+    <StatusPage
+      eyebrow="Sense connexió"
+      title="Offline"
+      actions={
+        <button type="button" onClick={doRetry} className={primaryBtn}>
           Try again
         </button>
-        <Link
-          href="/"
-          className="hover:border-chalk rounded-full border border-white/25 px-7 py-3.5 font-mono text-xs tracking-[0.18em] uppercase transition-colors"
-        >
-          Home
-        </Link>
-      </div>
-    </Container>
+      }
+    >
+      You&apos;re not connected to the internet. The page will load as soon as you&apos;re back
+      online.
+    </StatusPage>
+  ) : (
+    <StatusPage
+      eyebrow="Temps mort"
+      title="Time-out"
+      actions={
+        <>
+          <button type="button" onClick={doRetry} disabled={retrying} className={primaryBtn}>
+            {retrying ? "Retrying…" : "Try again"}
+          </button>
+          <Link href="/" className={secondaryBtn}>
+            Home
+          </Link>
+          {!retrying && (
+            <span
+              className="text-mist font-mono text-[0.65rem] tracking-widest uppercase"
+              aria-live="polite"
+            >
+              Retrying automatically in {seconds}s
+            </span>
+          )}
+        </>
+      }
+    >
+      The live data feed is catching its breath. This usually clears up within a minute.
+      {error.digest && (
+        <span className="text-mist/60 mt-3 block font-mono text-xs">Ref: {error.digest}</span>
+      )}
+    </StatusPage>
   );
 }
