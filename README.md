@@ -82,7 +82,7 @@ After deploying, submit `https://<your-domain>/sitemap.xml` in Google Search Con
 
 ## Images and legal
 
-Site artwork is original SVG drawn in code: the stadium, player shirts, fallback news covers and the "B" roundel. Opponent crests come from the data provider and are shown for identification only. News images belong to their publishers: we show the image the publisher includes in its own RSS feed and always link to the original article, never copying the full text. The official FC Barcelona crest and player photographs are not used.
+Site artwork is original SVG drawn in code: the stadium, player shirts, fallback news covers and the "B" roundel. Club crests (including Barça's) come from the data provider and appear only next to fixtures, scores and the table, to identify teams. The site's own "B" roundel, not the club crest, is used for its branding (header, footer, favicon) so it never presents itself as the official club site. News images belong to their publishers: we show the image the publisher includes in its own RSS feed and always link to the original article, never copying the full text. Player photos are not used: players are shown with original shirt artwork, which avoids image-rights questions around identifiable people.
 
 This site is not affiliated with, endorsed by or connected to FC Barcelona.
 

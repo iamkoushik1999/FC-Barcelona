@@ -52,6 +52,7 @@ export interface Fixture {
   opponent: string;
   opponentShort: string;
   opponentCrest?: string;
+  barcaCrest?: string;
   venue: "home" | "away";
   stadium?: string;
   /** Present once the match has started: [Barça, opponent]. */

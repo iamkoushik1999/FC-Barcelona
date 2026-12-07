@@ -36,6 +36,7 @@ export const profiles: Profile[] = [
   },
   {
     slug: "alejandro-balde",
+    aliases: ["Álex Balde", "Alex Balde", "Alejandro Balde Martínez"],
     number: 3,
     name: "Alejandro Balde",
     shirtName: "Balde",

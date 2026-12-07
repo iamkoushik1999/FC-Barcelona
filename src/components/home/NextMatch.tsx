@@ -91,7 +91,7 @@ export function NextMatch({ initial }: { initial?: Fixture }) {
   const t = split(now ? +kickoff - +now : 0);
   const home = next.venue === "home";
   const opp = { code: next.opponentShort, crest: next.opponentCrest };
-  const us = { code: "FCB", barca: true };
+  const us = { code: "FCB", crest: next.barcaCrest, barca: true };
 
   return (
     <div className="from-blau-deep via-ink to-grana-deep relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br">

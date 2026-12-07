@@ -63,7 +63,7 @@ export function StandingsTable({ rows, compact }: { rows: StandingRow[]; compact
                 </td>
                 <td className="px-2 py-3">
                   <span className="flex items-center gap-3">
-                    {r.isBarca ? (
+                    {r.isBarca && !r.crest ? (
                       <Monogram className="h-5 w-5" />
                     ) : (
                       r.crest && (

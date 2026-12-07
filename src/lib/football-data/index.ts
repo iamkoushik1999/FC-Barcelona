@@ -77,6 +77,7 @@ function roundLabel(m: FDMatch) {
 function toFixture(m: FDMatch): Fixture {
   const home = m.homeTeam.id === LIVE.teamId;
   const opp = home ? m.awayTeam : m.homeTeam;
+  const us = home ? m.homeTeam : m.awayTeam;
   const status = STATUS[m.status] ?? "scheduled";
   const { home: h, away: a } = m.score.fullTime;
   const hasScore = h !== null && a !== null && (status === "live" || status === "finished");
@@ -93,6 +94,7 @@ function toFixture(m: FDMatch): Fixture {
     opponent: opp.shortName ?? opp.name ?? "TBD",
     opponentShort: opp.tla ?? (opp.shortName ?? "TBD").slice(0, 3).toUpperCase(),
     opponentCrest: opp.crest ?? undefined,
+    barcaCrest: us.crest ?? undefined,
     venue: home ? "home" : "away",
     stadium: m.venue ?? (home ? "Spotify Camp Nou" : undefined),
     score: hasScore ? (home ? [h!, a!] : [a!, h!]) : undefined,
@@ -131,9 +133,12 @@ function toPlayer(person: FDPerson): Player {
     shirtName: profile?.shirtName ?? person.name.split(" ").slice(-1)[0],
     number: person.shirtNumber ?? profile?.number,
     position,
+    // The API mixes broad groups ("Defence") with specific roles ("Left Winger"); only keep the specific ones.
     role:
       profile?.role ??
-      (person.position && person.position !== position ? person.position : position),
+      (person.position && !/^(goalkeeper|defence|midfield|offence)$/i.test(person.position)
+        ? person.position
+        : position),
     nationality: person.nationality ?? profile?.nationality ?? "",
     born: person.dateOfBirth ?? profile?.born,
     joined: profile?.joined ?? joined,

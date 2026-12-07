@@ -13,7 +13,7 @@ const outcomeStyle = {
 export function FixtureRow({ fixture: f }: { fixture: Fixture }) {
   const result = outcome(f);
   const home = f.venue === "home";
-  const barca = { name: "Barça", code: "FCB", crest: undefined, barca: true };
+  const barca = { name: "Barça", code: "FCB", crest: f.barcaCrest, barca: true };
   const opp = { name: f.opponent, code: f.opponentShort, crest: f.opponentCrest, barca: false };
   const [left, right] = home ? [barca, opp] : [opp, barca];
   const score = f.score ? (home ? f.score : [f.score[1], f.score[0]]) : null;
