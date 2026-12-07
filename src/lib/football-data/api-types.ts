@@ -83,5 +83,7 @@ export interface FDScorersResponse {
     team: { id: number };
     goals: number;
     assists: number | null;
+    penalties: number | null;
+    playedMatches: number | null;
   }[];
 }

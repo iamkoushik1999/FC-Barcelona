@@ -142,6 +142,7 @@ function toPlayer(person: FDPerson): Player {
   const position = profile?.position ?? toPosition(person.position);
   const joined = person.contract?.start ? Number(person.contract.start.slice(0, 4)) : undefined;
   return {
+    id: person.id,
     slug: profile?.slug ?? slugify(person.name),
     name: profile?.name ?? person.name,
     shirtName: profile?.shirtName ?? person.name.split(" ").slice(-1)[0],
@@ -234,19 +235,25 @@ export const getSquad = cache(async (): Promise<Squad> => {
 export const getPlayer = async (slug: string) =>
   (await getSquad()).players.find((p) => p.slug === slug);
 
-/** Barça's scorers in LaLiga. Also a paid-plan resource on football-data.org. */
-export const getScorers = cache(() =>
+/**
+ * Barça players in a competition's scorer list (goals, assists, penalties,
+ * appearances). The list only includes players with at least one goal.
+ */
+export const getScorers = cache((competition: string = LIVE.leagueCode) =>
   live(async () => {
     const res = await fdGet<FDScorersResponse>(
-      `/competitions/${LIVE.leagueCode}/scorers?limit=100`,
+      `/competitions/${competition}/scorers?limit=100`,
       LIVE.revalidate.scorers,
     );
     return res.scorers
       .filter((s) => s.team.id === LIVE.teamId)
       .map((s): Scorer => ({
+        playerId: s.player.id,
         name: s.player.name,
         goals: s.goals,
-        assists: s.assists ?? undefined,
+        assists: s.assists ?? 0,
+        penalties: s.penalties ?? 0,
+        apps: s.playedMatches ?? undefined,
       }));
   }),
 );

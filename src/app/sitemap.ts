@@ -13,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ["/fixtures/", 0.9, "hourly"],
     ["/news/", 0.8, "hourly"],
     ["/squad/", 0.8, "weekly"],
+    ["/stats/", 0.7, "daily"],
     ["/transfers/", 0.7, "daily"],
     ["/history/", 0.6, "monthly"],
   ];

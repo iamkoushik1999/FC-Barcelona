@@ -7,6 +7,8 @@
   --color-grana: #a8123e;
   --color-grana-deep: #6b0b29;
   --color-senyera: #f2c230;
+  /* Chart bars on the dark surface — validated (dataviz lightness band + 3:1 contrast) */
+  --color-senyera-deep: #c99212;
   --color-night: #070b1f;
   --color-ink: #0d1330;
   --color-chalk: #f4f1ea;

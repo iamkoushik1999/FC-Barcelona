@@ -7,6 +7,8 @@
 export type Position = "Goalkeeper" | "Defender" | "Midfielder" | "Forward";
 
 export interface Player {
+  /** Data-provider id, when the player comes from the live squad. */
+  id?: number;
   slug: string;
   name: string;
   /** Name printed on the back of the shirt. */
@@ -84,10 +86,27 @@ export interface StandingRow {
   form: ("W" | "D" | "L")[];
 }
 
+/** One player's line in a competition's scorer list (only players with ≥1 goal appear). */
 export interface Scorer {
+  playerId: number;
   name: string;
   goals: number;
-  assists?: number;
+  assists: number;
+  penalties: number;
+  apps?: number;
+}
+
+export interface StatLine {
+  goals: number;
+  assists: number;
+  penalties: number;
+  apps?: number;
+}
+
+export interface PlayerStats {
+  /** Keyed by competition label, e.g. "LaLiga", "Champions League". */
+  byCompetition: Record<string, StatLine>;
+  total: StatLine;
 }
 
 export interface NewsItem {

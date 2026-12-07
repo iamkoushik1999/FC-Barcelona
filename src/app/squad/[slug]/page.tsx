@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PlayerStatsSection } from "@/components/stats/PlayerStatsSection";
 import { notFound } from "next/navigation";
 import { ShirtArt } from "@/components/art/ShirtArt";
 import { PlayerCard } from "@/components/squad/PlayerCard";
@@ -120,6 +121,10 @@ export default async function PlayerPage({ params }: Props) {
           </Reveal>
         </Container>
       </section>
+
+      <Container className="pb-20">
+        <PlayerStatsSection player={p} />
+      </Container>
 
       <Container className="flex items-stretch justify-between gap-4 border-y border-white/10 py-6">
         <Link href={`/squad/${prev.slug}/`} className="group">
