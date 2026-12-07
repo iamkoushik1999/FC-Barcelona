@@ -15,6 +15,11 @@ export const SITE_URL = (
 
 export const SITE_NAME = "Blaugrana";
 
+export const AUTHOR = {
+  name: "Koushik Dutta",
+  url: "https://github.com/iamkoushik1999",
+} as const;
+
 const NATION_CODES: Record<string, string> = {
   Spain: "ESP",
   England: "ENG",

@@ -93,4 +93,6 @@ Site artwork is original SVG drawn in code: the stadium, player shirts, fallback
 
 This site is not affiliated with, endorsed by or connected to FC Barcelona.
 
+Made by [Koushik Dutta](https://github.com/iamkoushik1999).
+
 _Visca el Barça._

@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { FaGithub } from "react-icons/fa6";
 import { Monogram } from "@/components/art/Monogram";
 import { Container } from "@/components/ui/Container";
+import { AUTHOR } from "@/lib/utils";
 import { navLinks } from "./nav";
 
 export function Footer() {
@@ -54,8 +56,25 @@ export function Footer() {
             Unofficial fan site. Not affiliated with, endorsed by or connected to FC Barcelona. All
             club names and marks belong to their owners.
           </p>
-          <p className="font-mono tracking-widest uppercase">
-            Visca el Barça · {new Date().getFullYear()}
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:justify-end">
+            <span>
+              Made by{" "}
+              <a
+                href={AUTHOR.url}
+                target="_blank"
+                rel="noopener noreferrer author"
+                className="group text-chalk hover:text-senyera inline-flex items-center gap-1.5 font-medium transition-colors"
+              >
+                <FaGithub className="h-3.5 w-3.5 opacity-80 group-hover:opacity-100" aria-hidden />
+                {AUTHOR.name}
+              </a>
+            </span>
+            <span aria-hidden className="hidden text-white/20 sm:inline">
+              ·
+            </span>
+            <span className="font-mono tracking-widest uppercase">
+              Visca el Barça · {new Date().getFullYear()}
+            </span>
           </p>
         </Container>
       </div>

@@ -4,7 +4,7 @@ import { Header } from "@/components/layout/Header";
 import { LiveBar } from "@/components/layout/LiveBar";
 import { Footer } from "@/components/layout/Footer";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
-import { SITE_NAME, SITE_URL } from "@/lib/utils";
+import { AUTHOR, SITE_NAME, SITE_URL } from "@/lib/utils";
 import "./globals.css";
 
 const display = Big_Shoulders({
@@ -46,6 +46,8 @@ export const metadata: Metadata = {
     "Camp Nou",
     "culers",
   ],
+  authors: [{ name: AUTHOR.name, url: AUTHOR.url }],
+  creator: AUTHOR.name,
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
