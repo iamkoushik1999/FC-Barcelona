@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
+import { NewsCard } from "@/components/news/NewsCard";
 import { Container } from "@/components/ui/Container";
+import { DataNotice } from "@/components/ui/DataNotice";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { getNews, isTransferStory } from "@/lib/news";
 import { PageHero } from "@/components/ui/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
 import { arrivals, departures, transferWindow } from "@/data/transfers";
 import type { Transfer } from "@/types";
 import { cn } from "@/lib/utils";
+
+/** Transfer headlines refresh every 10 minutes; the completed-deals ledger is curated. */
+export const revalidate = 600;
 
 export const metadata: Metadata = {
   title: "Transfers — Summer 2026",
@@ -79,8 +86,10 @@ function TransferList({
   );
 }
 
-export default function TransfersPage() {
+export default async function TransfersPage() {
   const w = transferWindow;
+  const news = await getNews();
+  const rumours = news.ok ? news.data.filter(isTransferStory).slice(0, 6) : [];
   return (
     <>
       <PageHero
@@ -102,12 +111,30 @@ export default function TransfersPage() {
           ))}
         </dl>
         <p className="text-mist/70 mt-4 font-mono text-[0.65rem] tracking-widest uppercase">
-          Fees as reported in the press — approximate.
+          Completed deals from the last window · fees as reported, approximate
         </p>
       </PageHero>
       <Container className="grid gap-20 pt-20 lg:grid-cols-2 lg:gap-16">
         <TransferList title="Arrivals" catalan="Arribades" items={arrivals} direction="in" />
         <TransferList title="Departures" catalan="Sortides" items={departures} direction="out" />
+      </Container>
+
+      <Container as="section" className="pt-24">
+        <SectionHeading
+          eyebrow="Rumors i fitxatges"
+          title="Transfer talk — live"
+          href="/news/"
+          linkLabel="All news"
+        />
+        {rumours.length ? (
+          <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+            {rumours.map((n) => (
+              <NewsCard key={n.id} item={n} />
+            ))}
+          </div>
+        ) : (
+          <DataNotice reason={news.ok ? "unavailable" : news.reason} />
+        )}
       </Container>
     </>
   );

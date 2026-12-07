@@ -2,26 +2,23 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import type { Competition } from "@/types";
-import { fixtures, getResults, getUpcoming } from "@/data/fixtures";
+import type { Fixture } from "@/types";
+import { splitFixtures } from "@/lib/fixtures";
 import { cn } from "@/lib/utils";
-import { useClientNow } from "@/hooks/useClientNow";
 import { FixtureRow } from "./FixtureRow";
 
 type Tab = "upcoming" | "results";
 
-export function FixtureBrowser() {
+export function FixtureBrowser({ fixtures }: { fixtures: Fixture[] }) {
   const [tab, setTab] = useState<Tab>("upcoming");
-  const [comp, setComp] = useState<Competition | "All">("All");
-  // Upcoming vs played is judged against the visitor's clock, not the build date.
-  const now = useClientNow();
+  const [comp, setComp] = useState<string>("All");
 
   const competitions = useMemo(
-    () => ["All", ...Array.from(new Set(fixtures.map((f) => f.competition)))] as const,
-    [],
+    () => ["All", ...Array.from(new Set(fixtures.map((f) => f.competition)))],
+    [fixtures],
   );
-
-  const list = (tab === "upcoming" ? getUpcoming(now) : getResults(now)).filter(
+  const { live, upcoming, results } = splitFixtures(fixtures);
+  const list = (tab === "upcoming" ? [...live, ...upcoming] : results).filter(
     (f) => comp === "All" || f.competition === comp,
   );
 
@@ -47,7 +44,11 @@ export function FixtureBrowser() {
                   transition={{ type: "spring", stiffness: 400, damping: 34 }}
                 />
               )}
-              <span className="relative">{t === "upcoming" ? "Upcoming" : "Results"}</span>
+              <span className="relative">
+                {t === "upcoming"
+                  ? `Upcoming · ${live.length + upcoming.length}`
+                  : `Results · ${results.length}`}
+              </span>
             </button>
           ))}
         </div>
@@ -81,11 +82,15 @@ export function FixtureBrowser() {
               animate={{
                 opacity: 1,
                 y: 0,
-                transition: { delay: i * 0.04, duration: 0.5, ease: [0.16, 1, 0.3, 1] },
+                transition: {
+                  delay: Math.min(i, 10) * 0.04,
+                  duration: 0.5,
+                  ease: [0.16, 1, 0.3, 1],
+                },
               }}
               exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.2 } }}
             >
-              <FixtureRow fixture={f} pending={tab === "results" && !f.score} />
+              <FixtureRow fixture={f} />
             </motion.li>
           ))}
         </AnimatePresence>

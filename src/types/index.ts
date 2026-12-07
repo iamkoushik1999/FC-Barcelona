@@ -1,40 +1,95 @@
+/**
+ * Domain types used by the UI. API responses are mapped into these shapes in
+ * `src/lib/football-data` and `src/lib/news`, so components never depend on a
+ * specific provider and a paid API can be swapped in by writing a new adapter.
+ */
+
 export type Position = "Goalkeeper" | "Defender" | "Midfielder" | "Forward";
 
 export interface Player {
   slug: string;
-  number: number;
   name: string;
   /** Name printed on the back of the shirt. */
   shirtName: string;
+  number?: number;
   position: Position;
+  /** Finer-grained role, e.g. "Right winger". */
   role: string;
   nationality: string;
-  /** ISO 3166-1 alpha-2 (or "GB-ENG") — used for the flag emoji. */
-  countryCode: string;
   born?: string; // YYYY-MM-DD
-  joined: number;
+  joined?: number;
   fromAcademy?: boolean;
   captain?: boolean;
-  bio: string;
+  bio?: string;
 }
 
-export type Competition = "LaLiga" | "Champions League" | "Copa del Rey" | "Supercopa";
+export interface Coach {
+  name: string;
+  nationality?: string;
+  since?: number;
+  bio?: string;
+}
+
+export interface Squad {
+  players: Player[];
+  coach: Coach;
+  /** "live" = from the API; "fallback" = API unavailable on this plan, our own records. */
+  source: "live" | "fallback";
+}
+
+export type MatchStatus = "scheduled" | "live" | "finished" | "postponed" | "cancelled";
 
 export interface Fixture {
   id: string;
-  competition: Competition;
+  competition: string;
+  competitionCode: string;
   round: string;
-  /** ISO string in UTC. Omit the time part when kick-off is TBC. */
+  /** ISO string in UTC. */
   date: string;
+  status: MatchStatus;
+  /** Date is set but LaLiga hasn't confirmed the kick-off time yet. */
   timeTbc?: boolean;
   opponent: string;
-  /** Three-letter short code, shown in the opponent badge. */
   opponentShort: string;
+  opponentCrest?: string;
   venue: "home" | "away";
-  stadium: string;
-  /** Present once the match is played: [Barça, opponent]. */
+  stadium?: string;
+  /** Present once the match has started: [Barça, opponent]. */
   score?: [number, number];
-  note?: string;
+}
+
+export interface StandingRow {
+  position: number;
+  team: string;
+  teamShort: string;
+  tla: string;
+  crest?: string;
+  isBarca: boolean;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  goalDifference: number;
+  points: number;
+  form: ("W" | "D" | "L")[];
+}
+
+export interface Scorer {
+  name: string;
+  goals: number;
+  assists?: number;
+}
+
+export interface NewsItem {
+  id: string;
+  title: string;
+  link: string;
+  source: string;
+  date: string;
+  excerpt?: string;
+  image?: string;
 }
 
 export interface Transfer {
@@ -58,14 +113,5 @@ export interface Season {
   note?: string;
 }
 
-export interface Article {
-  slug: string;
-  title: string;
-  excerpt: string;
-  date: string;
-  category: "Match" | "Transfers" | "Club" | "Analysis" | "History";
-  readingTime: number;
-  /** Key of the generated artwork to use as cover. */
-  cover: "stadium" | "stripes" | "trophy" | "pitch" | "night";
-  body: string[];
-}
+/** Wraps any live data so pages can tell "empty" apart from "couldn't load". */
+export type Live<T> = { ok: true; data: T; fetchedAt: string } | { ok: false; reason: string };

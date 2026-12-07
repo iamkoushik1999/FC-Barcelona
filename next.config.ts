@@ -1,13 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Fully static export — deploys to Netlify (or any CDN) with zero server.
-  output: "export",
-  trailingSlash: true,
-  images: { unoptimized: true },
+  // Server-rendered with incremental revalidation: pages are cached at the edge and
+  // refreshed in the background from the live APIs (see src/lib/football-data).
   reactStrictMode: true,
-  // Shared by server and client so time-based UI renders identically before hydration.
-  env: { NEXT_PUBLIC_BUILD_TIME: new Date().toISOString() },
+  trailingSlash: true,
 };
 
 export default nextConfig;

@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 interface ShirtArtProps {
   name: string;
-  number: number;
+  number?: number;
   variant?: "home" | "keeper";
   className?: string;
 }
@@ -15,7 +15,7 @@ const SHIRT =
  * Pure SVG, so it is razor sharp at any size and weighs nothing.
  */
 export function ShirtArt({ name, number, variant = "home", className }: ShirtArtProps) {
-  const id = `shirt-${number}-${variant}`;
+  const id = `shirt-${number ?? name.replace(/\W/g, "")}-${variant}`;
   const keeper = variant === "keeper";
   const label = name.toUpperCase();
   const nameSize = label.length > 11 ? 10 : label.length > 8 ? 12 : 14;
@@ -25,7 +25,7 @@ export function ShirtArt({ name, number, variant = "home", className }: ShirtArt
       viewBox="0 0 200 220"
       className={cn("h-full w-full", className)}
       role="img"
-      aria-label={`${name}, number ${number}`}
+      aria-label={number ? `${name}, number ${number}` : name}
     >
       <defs>
         <clipPath id={`${id}-clip`}>
@@ -115,7 +115,7 @@ export function ShirtArt({ name, number, variant = "home", className }: ShirtArt
         strokeOpacity="0.25"
         strokeWidth="1"
       >
-        {number}
+        {number ?? ""}
       </text>
     </svg>
   );

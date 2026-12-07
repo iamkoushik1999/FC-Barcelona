@@ -1,19 +1,50 @@
 # Blaugrana
 
-An unofficial, fan-made site for FC Barcelona's men's first team: fixtures and results, the squad, transfers, season-by-season history and news.
+An unofficial, fan-made site for FC Barcelona's men's first team: live fixtures, results and the LaLiga table, the squad, transfers, season-by-season history and news.
 
-Built with **Next.js 16 (App Router)**, **Tailwind CSS v4**, **Motion** for animation and **Lenis** for smooth scrolling. The site is exported as plain static HTML, so it is fast, cheap to host and easy for search engines to crawl.
+Built with **Next.js 16 (App Router)**, **Tailwind CSS v4**, **Motion** for animation and **Lenis** for smooth scrolling.
 
 ## Getting started
 
 ```bash
+cp .env.example .env.local   # then add your FOOTBALL_DATA_API_KEY
 npm install
-npm run dev        # http://localhost:3000
-npm run build      # static site → ./out
-npm run start      # preview ./out locally
+npm run dev                  # http://localhost:3000
+npm run build && npm start   # production build
 npm run lint
 npm run format
 ```
+
+Get a free API key at <https://www.football-data.org/client/register>.
+
+## How live data works
+
+| Data                          | Source                                                | Refreshes     |
+| ----------------------------- | ----------------------------------------------------- | ------------- |
+| Fixtures, results, live score | football-data.org (`/teams/81/matches`)               | every 30–60 s |
+| LaLiga table                  | football-data.org (`/competitions/PD/standings`)      | every 5 min   |
+| Squad and coach               | football-data.org (`/teams/81`)\*                     | every 12 h    |
+| Top scorer (history page)     | football-data.org (`/competitions/PD/scorers`)\*      | hourly        |
+| News and transfer talk        | RSS: Football España, BBC Sport, Google News          | every 10 min  |
+| Past seasons and trophies     | `src/data/history.ts`. Finished seasons never change. | n/a           |
+
+\* football-data.org's pricing page lists squads and scorers as paid features, but the free key returned both in testing (December 2026). If the provider ever withholds them, the squad falls back to `src/data/players.ts` and the squad page says so. The free squad data has no shirt numbers or form, so numbers come from `players.ts` and the table's Form column hides itself.
+
+**Freshness without hitting rate limits.** Pages use Next.js Incremental Static Regeneration: each page is cached and rebuilt in the background on a timer (`export const revalidate` in each page). Every API call goes through the Next data cache with its own window (`src/lib/config.ts`). However many people visit, the provider gets at most a few calls a minute, well inside the free plan's limit of 10 per minute.
+
+**During a match**, the home page polls `/api/live` (our own endpoint, cached for 30 s) every 30 seconds while the tab is open, so the score updates without a reload. WebSockets aren't used because Vercel's serverless functions can't hold sockets open, and the free data feed doesn't push updates anyway.
+
+**When a source is down**, that block shows a small notice and the rest of the page still renders.
+
+### What's still written by hand
+
+- `src/data/players.ts`: fan-written bios, La Masia pathway and captaincy, matched onto live squad players by name (with `aliases` for API name variants). Also used as the fallback squad.
+- `src/data/transfers.ts`: the completed-deals ledger for the last window. Live transfer **headlines** appear below it from the news feeds.
+- `src/data/history.ts`: finished seasons, trophy totals and the timeline. The current season's row is added live from the table.
+
+### Swapping in a paid provider
+
+Components depend only on the domain types in `src/types`. To use a different API (for example API-Football for transfers and player stats), write a new adapter alongside `src/lib/football-data/` that returns the same types, then point the pages at it.
 
 ## Project structure
 
@@ -21,56 +52,37 @@ npm run format
 src/
 ├── app/                    # Routes (App Router)
 │   ├── page.tsx            # Home
-│   ├── fixtures/           # Fixtures & results
-│   ├── squad/[slug]/       # Squad grid + one page per player
-│   ├── transfers/
-│   ├── history/            # Trophy cabinet, points chart, season table, timeline
-│   ├── news/[slug]/        # News list + article pages
-│   ├── sitemap.ts          # /sitemap.xml
-│   ├── robots.ts           # /robots.txt
+│   ├── fixtures/           # Fixtures, results and the full LaLiga table
+│   ├── squad/[slug]/       # Squad grid + one page per player (built on demand)
+│   ├── transfers/          # Last window's deals + live transfer headlines
+│   ├── history/            # Trophies, points chart, season table, timeline
+│   ├── news/               # Live headlines from RSS
+│   ├── api/live/           # Cached endpoint the browser polls during matches
+│   ├── sitemap.ts / robots.ts
 │   ├── template.tsx        # Page-transition wrapper
-│   └── globals.css         # Tailwind v4 theme (club colours, fonts, keyframes)
-├── components/
-│   ├── art/                # Hand-made SVG artwork (stadium, shirts, covers)
-│   ├── layout/             # Header, Footer, SmoothScroll, nav config
-│   ├── ui/                 # Container, Reveal, Counter, PageHero, SectionHeading
-│   ├── home/ fixtures/ squad/ news/ history/   # Components for each feature
-├── data/                   # ← All site content lives here
-├── hooks/                  # useClientNow (hydration-safe clock)
-├── lib/                    # Utilities (formatting, site config)
-└── types/                  # Shared TypeScript types
-scripts/
-└── flatten-segments.mjs    # Post-build fix for Next 16 static-export prefetch paths
+│   └── globals.css         # Tailwind v4 theme
+├── components/             # art/ layout/ ui/ home/ fixtures/ table/ squad/ news/ history/
+├── data/                   # Hand-written content (see above)
+├── lib/
+│   ├── football-data/      # API client, raw types, mappers to domain types
+│   ├── news/               # RSS fetching, parsing, ranking
+│   ├── config.ts           # Team id, cache windows, season helpers
+│   ├── fixtures.ts         # Pure helpers shared by server and client
+│   └── utils.ts
+└── types/                  # Domain types
 ```
-
-## Updating content
-
-Everything is plain TypeScript in `src/data/`. There's no CMS or database.
-
-| What                      | File                | How                                                       |
-| ------------------------- | ------------------- | --------------------------------------------------------- |
-| A match result            | `data/fixtures.ts`  | Add `score: [barça, opponent]` to the fixture             |
-| A new fixture or kick-off | `data/fixtures.ts`  | Add an entry (dates in UTC); remove `timeTbc` once known  |
-| The league table summary  | `data/fixtures.ts`  | Edit `leagueSnapshot`                                     |
-| Squad changes             | `data/players.ts`   | Add or remove a player; their page is generated for you   |
-| Transfers                 | `data/transfers.ts` | `arrivals` / `departures`                                 |
-| A finished season         | `data/history.ts`   | Add it at the top of `seasons`, bump `trophyCabinet`      |
-| A news article            | `data/news.ts`      | Add an article; `cover` picks one of the generated covers |
-
-The countdown, form guide, ticker and the upcoming/results split are worked out in the visitor's browser from these files, so they stay correct between deploys.
 
 ## Deploying
 
-**Vercel (current host).** Import the repo and Vercel detects Next.js on its own. Every push to `main` deploys. `vercel.json` adds the cache and security headers.
-The site URL comes from Vercel's production domain automatically. If you add a custom domain, set `NEXT_PUBLIC_SITE_URL` in **Project → Settings → Environment Variables** and redeploy.
+**Vercel (current host).** In **Project → Settings → Environment Variables**, add `FOOTBALL_DATA_API_KEY`, then redeploy. Every push to `main` deploys automatically. `vercel.json` adds the cache and security headers. The site URL is detected automatically. For a custom domain, also set `NEXT_PUBLIC_SITE_URL`.
 
-**Netlify (alternative).** `netlify.toml` is ready: import the repo and set `NEXT_PUBLIC_SITE_URL`.
+**Netlify (alternative).** Netlify's Next.js runtime is detected automatically. Set the same environment variables.
 
-After the first deploy, submit `https://<your-domain>/sitemap.xml` in Google Search Console.
+After deploying, submit `https://<your-domain>/sitemap.xml` in Google Search Console.
 
 ## Images and legal
 
-All artwork is original SVG drawn in code: the stadium, the player shirts, the article covers and the site's "B" roundel. The site does **not** use the official club crest, player photographs or other third-party imagery, which are protected by copyright or trademark. If you add real photos, use only images you have the rights to.
+Site artwork is original SVG drawn in code: the stadium, player shirts, fallback news covers and the "B" roundel. Opponent crests come from the data provider and are shown for identification only. News images belong to their publishers: we show the image the publisher includes in its own RSS feed and always link to the original article, never copying the full text. The official FC Barcelona crest and player photographs are not used.
 
 This site is not affiliated with, endorsed by or connected to FC Barcelona.
 

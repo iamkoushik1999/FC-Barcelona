@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     template: `%s · ${SITE_NAME}`,
   },
   description:
-    "A fan-made home for FC Barcelona's men's first team: 2026/27 fixtures and results, the full squad, summer transfers, season-by-season history and news.",
+    "A fan-made home for FC Barcelona's men's first team: live fixtures, results and LaLiga table, the squad, transfers, season-by-season history and news.",
   keywords: [
     "FC Barcelona",
     "Barça",

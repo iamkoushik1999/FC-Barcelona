@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Player } from "@/types";
 import { ShirtArt } from "@/components/art/ShirtArt";
-import { countryTag } from "@/lib/utils";
+import { currentSeasonYear } from "@/lib/config";
+import { nationTag } from "@/lib/utils";
 
 export function PlayerCard({ player: p }: { player: Player }) {
   return (
@@ -34,13 +35,13 @@ export function PlayerCard({ player: p }: { player: Player }) {
             title={p.nationality}
             className="text-mist mt-0.5 rounded border border-white/15 px-1.5 py-0.5 font-mono text-[0.6rem] tracking-widest no-underline"
           >
-            {countryTag(p.countryCode)}
+            {nationTag(p.nationality)}
           </abbr>
         </div>
         <div className="mt-3 flex gap-1.5">
           {p.captain && <Chip tone="gold">Captain</Chip>}
           {p.fromAcademy && <Chip>La Masia</Chip>}
-          {p.joined === 2026 && !p.fromAcademy && <Chip tone="grana">New</Chip>}
+          {p.joined === currentSeasonYear() && !p.fromAcademy && <Chip tone="grana">New</Chip>}
         </div>
       </div>
     </Link>

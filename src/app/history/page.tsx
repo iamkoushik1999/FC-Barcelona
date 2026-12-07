@@ -5,8 +5,13 @@ import { Counter } from "@/components/ui/Counter";
 import { PageHero } from "@/components/ui/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { milestones, seasons, trophyCabinet } from "@/data/history";
-import { cn } from "@/lib/utils";
+import { milestones, seasons as pastSeasons, trophyCabinet } from "@/data/history";
+import { seasonLabel } from "@/lib/config";
+import { getScorers, getSquad, getTable } from "@/lib/football-data";
+import type { Season } from "@/types";
+import { cn, ordinal } from "@/lib/utils";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "History & season-by-season stats",
@@ -15,17 +20,33 @@ export const metadata: Metadata = {
   alternates: { canonical: "/history/" },
 };
 
-const ordinal = (n: number) => `${n}${n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"}`;
-
-export default function HistoryPage() {
-  const titles = seasons.filter((s) => s.league === 1).length;
+export default async function HistoryPage() {
+  const [table, scorers, squad] = await Promise.all([getTable(), getScorers(), getSquad()]);
+  const b = table.ok ? table.data.find((r) => r.isBarca) : undefined;
+  const top = scorers.ok ? [...scorers.data].sort((x, y) => y.goals - x.goals)[0] : undefined;
+  // The current season is live; finished seasons are history and never change.
+  const current: Season | undefined =
+    b && !pastSeasons.some((s) => s.season === seasonLabel())
+      ? {
+          season: seasonLabel(),
+          league: b.position,
+          points: b.points,
+          coach: squad.coach.name,
+          topScorer: top?.name ?? "—",
+          goals: top?.goals,
+          honours: [],
+          note: `In progress · ${b.played} played, live`,
+        }
+      : undefined;
+  const seasons = current ? [current, ...pastSeasons] : pastSeasons;
+  const titles = pastSeasons.filter((s) => s.league === 1).length;
   return (
     <>
       <PageHero
         eyebrow="Des de 1899"
         title="History"
         catalan="Història"
-        intro={`From Joan Gamper's newspaper ad to Lamine Yamal. ${titles} league titles in the last ${seasons.length} seasons alone.`}
+        intro={`From Joan Gamper's newspaper ad to Lamine Yamal. ${titles} league titles in the last ${pastSeasons.length} seasons alone.`}
       />
 
       <Container as="section" className="pt-20">
@@ -51,7 +72,7 @@ export default function HistoryPage() {
       <Container as="section" className="pt-24">
         <SectionHeading eyebrow="Punts per temporada" title="Points, season by season" />
         <Reveal className="rounded-3xl border border-white/10 bg-white/[0.02] p-6 pt-12 sm:p-10 sm:pt-14">
-          <SeasonChart seasons={seasons} />
+          <SeasonChart seasons={pastSeasons} />
         </Reveal>
       </Container>
 
@@ -91,7 +112,10 @@ export default function HistoryPage() {
                   </td>
                   <td className="text-chalk/85 px-5 py-4 align-top text-sm">{s.coach}</td>
                   <td className="px-5 py-4 align-top text-sm">
-                    {s.topScorer} <span className="text-mist font-mono">({s.goals})</span>
+                    {s.topScorer}{" "}
+                    {s.goals !== undefined && (
+                      <span className="text-mist font-mono">({s.goals})</span>
+                    )}
                   </td>
                   <td className="px-5 py-4 align-top">
                     <div className="flex flex-wrap gap-1.5">

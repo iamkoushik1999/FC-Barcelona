@@ -5,32 +5,34 @@ import { ShirtArt } from "@/components/art/ShirtArt";
 import { PlayerCard } from "@/components/squad/PlayerCard";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
-import { getPlayer, players } from "@/data/players";
-import { ageOn, formatDate, SITE_URL } from "@/lib/utils";
+import { getPlayer, getSquad } from "@/lib/football-data";
+import { ageOn, formatDate, nationTag, SITE_URL } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
+/** Pages are built on first visit and refreshed hourly, so new signings get a page automatically. */
+export const revalidate = 3600;
 
-export function generateStaticParams() {
-  return players.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await getSquad()).players.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const p = getPlayer((await params).slug);
+  const p = await getPlayer((await params).slug);
   if (!p) return {};
   return {
-    title: `${p.name} · #${p.number}`,
-    description: `${p.name}, FC Barcelona's No. ${p.number}. ${p.role} from ${p.nationality}. ${p.bio.split(". ")[0]}.`,
+    title: p.number ? `${p.name} · #${p.number}` : p.name,
+    description: `${p.name}${p.number ? `, FC Barcelona's No. ${p.number}` : " of FC Barcelona"}. ${p.role}${p.nationality ? ` from ${p.nationality}` : ""}.${p.bio ? ` ${p.bio.split(". ")[0]}.` : ""}`,
     alternates: { canonical: `/squad/${p.slug}/` },
   };
 }
 
 export default async function PlayerPage({ params }: Props) {
-  const p = getPlayer((await params).slug);
+  const p = await getPlayer((await params).slug);
   if (!p) notFound();
+  const { players } = await getSquad();
 
-  const sorted = [...players].sort((a, b) => a.number - b.number);
+  const sorted = [...players].sort((a, b) => (a.number ?? 99) - (b.number ?? 99));
   const idx = sorted.findIndex((x) => x.slug === p.slug);
   const prev = sorted[(idx - 1 + sorted.length) % sorted.length];
   const next = sorted[(idx + 1) % sorted.length];
@@ -40,11 +42,11 @@ export default async function PlayerPage({ params }: Props) {
 
   const facts: [string, string][] = [
     ["Position", p.role],
-    ["Nationality", p.nationality],
+    ["Nationality", p.nationality ? `${p.nationality} (${nationTag(p.nationality)})` : "—"],
     ...(p.born
       ? ([["Born", `${formatDate(p.born)} (${ageOn(p.born)})`]] as [string, string][])
       : []),
-    ["At Barça since", String(p.joined)],
+    ...(p.joined ? ([["At Barça since", String(p.joined)]] as [string, string][]) : []),
     ["Pathway", p.fromAcademy ? "La Masia graduate" : "Signed"],
   ];
 
@@ -83,7 +85,8 @@ export default async function PlayerPage({ params }: Props) {
             </Link>
             <Reveal>
               <p className="eyebrow mt-8 mb-4">
-                #{p.number} · {p.position}
+                {p.number ? `#${p.number} · ` : ""}
+                {p.position}
                 {p.captain && " · Captain"}
               </p>
               <h1 className="text-7xl font-extrabold sm:text-9xl">{p.name}</h1>
@@ -124,7 +127,8 @@ export default async function PlayerPage({ params }: Props) {
             ← Previous
           </span>
           <span className="font-display group-hover:text-senyera block text-2xl font-bold uppercase transition-colors">
-            #{prev.number} {prev.name}
+            {prev.number ? `#${prev.number} ` : ""}
+            {prev.name}
           </span>
         </Link>
         <Link href={`/squad/${next.slug}/`} className="group text-right">
@@ -132,7 +136,8 @@ export default async function PlayerPage({ params }: Props) {
             Next →
           </span>
           <span className="font-display group-hover:text-senyera block text-2xl font-bold uppercase transition-colors">
-            #{next.number} {next.name}
+            {next.number ? `#${next.number} ` : ""}
+            {next.name}
           </span>
         </Link>
       </Container>

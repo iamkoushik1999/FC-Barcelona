@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import type { Position } from "@/types";
-import { players, positionOrder } from "@/data/players";
+import type { Player, Position } from "@/types";
+import { positionOrder } from "@/data/players";
 import { cn } from "@/lib/utils";
 import { PlayerCard } from "./PlayerCard";
 
@@ -14,7 +14,7 @@ const labels: Record<Position, string> = {
   Forward: "Davanters",
 };
 
-export function SquadGrid() {
+export function SquadGrid({ players }: { players: Player[] }) {
   const [filter, setFilter] = useState<Position | "All">("All");
   const groups = positionOrder.filter((p) => filter === "All" || p === filter);
 
@@ -57,7 +57,7 @@ export function SquadGrid() {
           {groups.map((pos) => {
             const list = players
               .filter((p) => p.position === pos)
-              .sort((a, b) => a.number - b.number);
+              .sort((a, b) => (a.number ?? 99) - (b.number ?? 99));
             return (
               <section key={pos} aria-labelledby={`pos-${pos}`}>
                 <div className="mb-8 flex items-baseline gap-4">

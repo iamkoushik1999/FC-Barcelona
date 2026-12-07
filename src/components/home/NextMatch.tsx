@@ -3,22 +3,65 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { getUpcoming } from "@/data/fixtures";
 import { CompetitionTag } from "@/components/fixtures/CompetitionTag";
 import { TeamBadge } from "@/components/fixtures/TeamBadge";
+import { LIVE } from "@/lib/config";
 import { formatDate, formatKickoff } from "@/lib/utils";
 import type { Fixture } from "@/types";
-import { BUILD_TIME } from "@/hooks/useClientNow";
 
 function useNow(interval = 1000) {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     const tick = () => setNow(new Date());
-    tick();
+    const first = setTimeout(tick, 0);
     const id = setInterval(tick, interval);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
   }, [interval]);
   return now;
+}
+
+/**
+ * Keeps the featured match fresh while the tab is open. Polls our own cached
+ * /api/live endpoint (never the provider directly): every 30s while the match is
+ * live or about to start, every 5 minutes otherwise, and not at all while the
+ * tab is hidden.
+ */
+function useLiveMatch(initial?: Fixture) {
+  const [match, setMatch] = useState(initial);
+
+  useEffect(() => {
+    let cancelled = false;
+    const soon = (m?: Fixture) =>
+      !!m && (m.status === "live" || +new Date(m.date) - Date.now() < 15 * 60_000);
+
+    const timer = setTimeout(
+      async () => {
+        if (document.hidden) {
+          // Re-arm by "changing" nothing: a fresh object re-runs this effect.
+          if (!cancelled) setMatch((m) => (m ? { ...m } : m));
+          return;
+        }
+        try {
+          const res = await fetch("/api/live/", { cache: "no-store" });
+          const body = res.ok ? ((await res.json()) as { match?: Fixture }) : null;
+          if (!cancelled) setMatch((m) => (body ? body.match : m ? { ...m } : m));
+        } catch {
+          if (!cancelled) setMatch((m) => (m ? { ...m } : m));
+        }
+      },
+      soon(match) ? LIVE.pollMs : 5 * 60_000,
+    );
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [match]);
+
+  return match;
 }
 
 function split(ms: number) {
@@ -31,28 +74,24 @@ function split(ms: number) {
   };
 }
 
-/**
- * The next fixture is resolved in the browser so the countdown stays honest
- * on a statically exported site, no rebuild needed when a match passes.
- */
-export function NextMatch() {
+export function NextMatch({ initial }: { initial?: Fixture }) {
   const now = useNow();
-  // Before hydration, use the build time so server and client markup match.
-  const upcoming: Fixture[] = getUpcoming(now ?? BUILD_TIME);
-  const next = upcoming[0];
+  const next = useLiveMatch(initial);
 
   if (!next) {
     return (
       <div className="text-mist rounded-3xl border border-white/10 p-10 text-center">
-        No fixtures scheduled — the calendar will be updated soon.
+        No upcoming fixtures announced yet — check back soon.
       </div>
     );
   }
 
+  const isLive = next.status === "live";
   const kickoff = new Date(next.date);
-  const live = now && !next.timeTbc && now >= kickoff && +now - +kickoff < 2 * 3600 * 1000;
   const t = split(now ? +kickoff - +now : 0);
   const home = next.venue === "home";
+  const opp = { code: next.opponentShort, crest: next.opponentCrest };
+  const us = { code: "FCB", barca: true };
 
   return (
     <div className="from-blau-deep via-ink to-grana-deep relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br">
@@ -63,7 +102,7 @@ export function NextMatch() {
       <div className="relative grid gap-10 p-7 sm:p-12 lg:grid-cols-[1.2fr_1fr] lg:items-center">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <p className="eyebrow">Proper partit</p>
+            <p className="eyebrow">{isLive ? "En directe" : "Proper partit"}</p>
             <CompetitionTag competition={next.competition} />
             <span className="text-mist font-mono text-[0.65rem] tracking-widest uppercase">
               {next.round}
@@ -71,17 +110,9 @@ export function NextMatch() {
           </div>
 
           <div className="mt-8 flex items-center gap-4 sm:gap-6">
-            <TeamBadge
-              code={home ? "FCB" : next.opponentShort}
-              barca={home}
-              className="h-16 w-16 text-xl sm:h-20 sm:w-20"
-            />
+            <TeamBadge {...(home ? us : opp)} className="h-16 w-16 text-xl sm:h-20 sm:w-20" />
             <span className="text-mist font-mono text-sm">vs</span>
-            <TeamBadge
-              code={home ? next.opponentShort : "FCB"}
-              barca={!home}
-              className="h-16 w-16 text-xl sm:h-20 sm:w-20"
-            />
+            <TeamBadge {...(home ? opp : us)} className="h-16 w-16 text-xl sm:h-20 sm:w-20" />
           </div>
           <h3 className="mt-6 text-5xl font-extrabold sm:text-6xl">
             {home ? "Barça" : next.opponent} <span className="text-mist">v</span>{" "}
@@ -89,20 +120,31 @@ export function NextMatch() {
           </h3>
           <p className="text-mist mt-4 font-mono text-xs tracking-[0.18em] uppercase">
             {formatDate(next.date, { weekday: "long" })} ·{" "}
-            {next.timeTbc ? "Kick-off TBC" : `${formatKickoff(next.date)} CET`} · {next.stadium}
+            {next.timeTbc ? "Kick-off TBC" : `${formatKickoff(next.date)} CET`}
+            {next.stadium ? ` · ${next.stadium}` : ""}
           </p>
         </div>
 
         <div>
-          {live ? (
-            <div className="flex items-center gap-4">
-              <span className="animate-pulse-dot h-3 w-3 rounded-full bg-[#ff3b6b]" />
-              <span className="font-display text-6xl font-extrabold uppercase">Live now</span>
-            </div>
-          ) : next.timeTbc ? (
+          {next.timeTbc && !isLive ? (
             <p className="font-display text-chalk/80 text-4xl font-bold uppercase">
               Kick-off time to be confirmed by LaLiga
             </p>
+          ) : isLive ? (
+            <div>
+              <div className="flex items-center gap-3">
+                <span className="animate-pulse-dot h-3 w-3 rounded-full bg-[#ff3b6b]" />
+                <span className="font-mono text-xs tracking-[0.2em] text-[#ff8aa8] uppercase">
+                  Live
+                </span>
+              </div>
+              <p className="font-display mt-3 text-8xl font-extrabold tabular-nums">
+                {next.score ? `${next.score[0]}–${next.score[1]}` : "0–0"}
+              </p>
+              <p className="text-mist mt-2 font-mono text-[0.62rem] tracking-widest uppercase">
+                Barça score first · refreshes every 30s
+              </p>
+            </div>
           ) : (
             <div className="grid grid-cols-4 gap-2 sm:gap-3" aria-label="Countdown to kick-off">
               {(

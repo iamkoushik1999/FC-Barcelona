@@ -15,8 +15,53 @@ export const SITE_URL = (
 
 export const SITE_NAME = "Blaugrana";
 
-/** Short label for a nationality tag: "GB-ENG" → "ENG", "ES" → "ES". */
-export const countryTag = (code: string) => code.split("-").pop()!.toUpperCase();
+const NATION_CODES: Record<string, string> = {
+  Spain: "ESP",
+  England: "ENG",
+  Brazil: "BRA",
+  Portugal: "POR",
+  France: "FRA",
+  Germany: "GER",
+  Netherlands: "NED",
+  Poland: "POL",
+  Denmark: "DEN",
+  Croatia: "CRO",
+  Sweden: "SWE",
+  Egypt: "EGY",
+  Uruguay: "URU",
+  Argentina: "ARG",
+  Belgium: "BEL",
+  Italy: "ITA",
+  Morocco: "MAR",
+  Senegal: "SEN",
+  "United States": "USA",
+  Switzerland: "SUI",
+  Austria: "AUT",
+  Norway: "NOR",
+  Japan: "JPN",
+};
+
+/** Short nationality tag: "Spain" → "ESP". */
+export const nationTag = (nationality: string) =>
+  NATION_CODES[nationality] ?? nationality.slice(0, 3).toUpperCase();
+
+export const slugify = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+export function timeAgo(iso: string, now = Date.now()) {
+  const mins = Math.round((now - +new Date(iso)) / 60_000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.round(hrs / 24);
+  return days === 1 ? "yesterday" : `${days}d ago`;
+}
 
 export function ageOn(born: string, on = new Date()): number {
   const b = new Date(born);
@@ -45,3 +90,9 @@ export function formatKickoff(iso: string) {
     timeZone: tz,
   }).format(new Date(iso));
 }
+
+export const ordinal = (n: number) => {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+};

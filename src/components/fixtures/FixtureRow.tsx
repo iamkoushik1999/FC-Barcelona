@@ -1,5 +1,5 @@
 import type { Fixture } from "@/types";
-import { getOutcome } from "@/data/fixtures";
+import { outcome } from "@/lib/fixtures";
 import { cn, formatDate, formatKickoff } from "@/lib/utils";
 import { CompetitionTag } from "./CompetitionTag";
 import { TeamBadge } from "./TeamBadge";
@@ -10,22 +10,21 @@ const outcomeStyle = {
   L: "bg-grana/20 text-[#ff8aa8] ring-grana/40",
 };
 
-export function FixtureRow({ fixture: f, pending }: { fixture: Fixture; pending?: boolean }) {
-  const outcome = getOutcome(f);
+export function FixtureRow({ fixture: f }: { fixture: Fixture }) {
+  const result = outcome(f);
   const home = f.venue === "home";
-  const [left, right] = home
-    ? [
-        { name: "Barça", code: "FCB", barca: true },
-        { name: f.opponent, code: f.opponentShort, barca: false },
-      ]
-    : [
-        { name: f.opponent, code: f.opponentShort, barca: false },
-        { name: "Barça", code: "FCB", barca: true },
-      ];
+  const barca = { name: "Barça", code: "FCB", crest: undefined, barca: true };
+  const opp = { name: f.opponent, code: f.opponentShort, crest: f.opponentCrest, barca: false };
+  const [left, right] = home ? [barca, opp] : [opp, barca];
   const score = f.score ? (home ? f.score : [f.score[1], f.score[0]]) : null;
 
   return (
-    <article className="group ease-out-expo relative grid grid-cols-1 gap-5 rounded-2xl border border-white/10 bg-white/[0.025] p-5 transition-all duration-500 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.05] sm:grid-cols-[180px_1fr_auto] sm:items-center sm:p-6">
+    <article
+      className={cn(
+        "group ease-out-expo relative grid grid-cols-1 gap-5 rounded-2xl border bg-white/[0.025] p-5 transition-all duration-500 hover:-translate-y-0.5 hover:bg-white/[0.05] sm:grid-cols-[180px_1fr_auto] sm:items-center sm:p-6",
+        f.status === "live" ? "border-[#ff3b6b]/50" : "border-white/10 hover:border-white/20",
+      )}
+    >
       <div className="flex items-center gap-3 sm:block">
         <time dateTime={f.date} className="font-display block text-2xl font-bold uppercase">
           {formatDate(f.date, { weekday: "short", year: undefined })}
@@ -45,7 +44,7 @@ export function FixtureRow({ fixture: f, pending }: { fixture: Fixture; pending?
           >
             {left.name}
           </span>
-          <TeamBadge code={left.code} barca={left.barca} className="hidden sm:grid" />
+          <TeamBadge {...left} className="hidden sm:grid" />
         </div>
         <div className="min-w-20 text-center">
           {score ? (
@@ -54,18 +53,22 @@ export function FixtureRow({ fixture: f, pending }: { fixture: Fixture; pending?
               <span className="text-mist mx-1">–</span>
               {score[1]}
             </span>
-          ) : pending ? (
-            <span className="text-mist font-mono text-[0.6rem] leading-tight tracking-widest uppercase">
-              Score
-              <br />
-              pending
-            </span>
           ) : (
             <span className="text-mist font-mono text-xs tracking-widest uppercase">vs</span>
           )}
+          {f.status === "live" && (
+            <span className="mt-1 flex items-center justify-center gap-1.5 font-mono text-[0.6rem] tracking-widest text-[#ff6b8f] uppercase">
+              <span className="animate-pulse-dot h-1.5 w-1.5 rounded-full bg-[#ff3b6b]" /> Live
+            </span>
+          )}
+          {f.status === "postponed" && (
+            <span className="text-mist mt-1 block font-mono text-[0.6rem] tracking-widest uppercase">
+              Postponed
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-3">
-          <TeamBadge code={right.code} barca={right.barca} className="hidden sm:grid" />
+          <TeamBadge {...right} className="hidden sm:grid" />
           <span
             className={cn(
               "font-display text-xl font-bold uppercase sm:text-2xl",
@@ -83,20 +86,18 @@ export function FixtureRow({ fixture: f, pending }: { fixture: Fixture; pending?
           <span className="text-mist font-mono text-[0.65rem] tracking-widest uppercase">
             {f.round}
           </span>
-          {outcome && (
+          {result && (
             <span
               className={cn(
                 "grid h-6 w-6 place-items-center rounded-full font-mono text-[0.7rem] font-bold ring-1",
-                outcomeStyle[outcome],
+                outcomeStyle[result],
               )}
             >
-              {outcome}
+              {result}
             </span>
           )}
         </div>
       </div>
-
-      {f.note && <p className="text-mist text-sm sm:col-span-3">{f.note}</p>}
     </article>
   );
 }

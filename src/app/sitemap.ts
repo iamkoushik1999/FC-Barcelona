@@ -1,29 +1,32 @@
 import type { MetadataRoute } from "next";
-import { articles } from "@/data/news";
-import { players } from "@/data/players";
+import { getSquad } from "@/lib/football-data";
 import { SITE_URL } from "@/lib/utils";
 
-export const dynamic = "force-static";
+export const revalidate = 86400;
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const pages = ["", "/fixtures/", "/squad/", "/transfers/", "/history/", "/news/"].map((p) => ({
-    url: `${SITE_URL}${p || "/"}`,
-    lastModified: now,
-    changeFrequency: "weekly" as const,
-    priority: p === "" ? 1 : 0.8,
-  }));
+  const { players } = await getSquad();
+  const pages: [string, number, MetadataRoute.Sitemap[number]["changeFrequency"]][] = [
+    ["/", 1, "hourly"],
+    ["/fixtures/", 0.9, "hourly"],
+    ["/news/", 0.8, "hourly"],
+    ["/squad/", 0.8, "weekly"],
+    ["/transfers/", 0.7, "daily"],
+    ["/history/", 0.6, "monthly"],
+  ];
   return [
-    ...pages,
+    ...pages.map(([path, priority, changeFrequency]) => ({
+      url: `${SITE_URL}${path}`,
+      lastModified: now,
+      changeFrequency,
+      priority,
+    })),
     ...players.map((p) => ({
       url: `${SITE_URL}/squad/${p.slug}/`,
       lastModified: now,
-      priority: 0.6,
-    })),
-    ...articles.map((a) => ({
-      url: `${SITE_URL}/news/${a.slug}/`,
-      lastModified: new Date(a.date),
-      priority: 0.7,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
     })),
   ];
 }

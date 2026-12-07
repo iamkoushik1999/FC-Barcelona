@@ -1,10 +1,14 @@
-import type { Player, Position } from "@/types";
+import type { Coach, Player, Position } from "@/types";
 
 /**
- * First-team squad, 2026/27.
- * Shirt numbers as registered with LaLiga at the close of the summer window.
+ * Editorial player profiles — the fan-written bits no API provides (bios, La Masia
+ * pathway, captaincy). Live squad data from the API is matched to these by name
+ * (or by `aliases`). They are also the fallback squad when the API plan doesn't
+ * include squads.
  */
-export const players: Player[] = [
+export type Profile = Player & { number: number; aliases?: string[] };
+
+export const profiles: Profile[] = [
   {
     slug: "joan-garcia",
     number: 1,
@@ -13,20 +17,19 @@ export const players: Player[] = [
     position: "Goalkeeper",
     role: "Goalkeeper",
     nationality: "Spain",
-    countryCode: "ES",
     born: "2001-05-04",
     joined: 2025,
     bio: "Came across the city from Espanyol in 2025 and made the gloves his own almost immediately. Inherits the No. 1 this season after Ter Stegen's exit — a sweeper-keeper with the reflexes to match, and calm enough on the ball for Flick's high line.",
   },
   {
     slug: "joao-cancelo",
+    aliases: ["João Pedro Cavaco Cancelo"],
     number: 2,
     name: "João Cancelo",
     shirtName: "Cancelo",
     position: "Defender",
     role: "Full-back",
     nationality: "Portugal",
-    countryCode: "PT",
     born: "1994-05-27",
     joined: 2026,
     bio: "Second spell in blaugrana. Equally happy on either flank or tucking inside as an extra midfielder — the kind of full-back who makes a back four feel like a back three.",
@@ -39,7 +42,6 @@ export const players: Player[] = [
     position: "Defender",
     role: "Left-back",
     nationality: "Spain",
-    countryCode: "ES",
     born: "2003-10-18",
     joined: 2018,
     fromAcademy: true,
@@ -53,7 +55,6 @@ export const players: Player[] = [
     position: "Defender",
     role: "Centre-back",
     nationality: "Spain",
-    countryCode: "ES",
     joined: 2026,
     fromAcademy: true,
     bio: "Promoted from Barça Atlètic and handed a first-team number this summer. Another product of the La Masia conveyor belt that keeps producing centre-backs comfortable on the ball.",
@@ -66,7 +67,6 @@ export const players: Player[] = [
     position: "Defender",
     role: "Centre-back",
     nationality: "Spain",
-    countryCode: "ES",
     born: "2007-01-22",
     joined: 2018,
     fromAcademy: true,
@@ -74,13 +74,13 @@ export const players: Player[] = [
   },
   {
     slug: "gavi",
+    aliases: ["Pablo Gavira", "Pablo Martín Páez Gavira"],
     number: 6,
     name: "Gavi",
     shirtName: "Gavi",
     position: "Midfielder",
     role: "Central midfielder",
     nationality: "Spain",
-    countryCode: "ES",
     born: "2004-08-05",
     joined: 2015,
     fromAcademy: true,
@@ -88,13 +88,13 @@ export const players: Player[] = [
   },
   {
     slug: "fermin-lopez",
+    aliases: ["Fermín López Marín"],
     number: 7,
     name: "Fermín López",
     shirtName: "Fermín",
     position: "Midfielder",
     role: "Attacking midfielder",
     nationality: "Spain",
-    countryCode: "ES",
     born: "2003-05-11",
     joined: 2016,
     fromAcademy: true,
@@ -102,39 +102,39 @@ export const players: Player[] = [
   },
   {
     slug: "pedri",
+    aliases: ["Pedro González", "Pedro González López"],
     number: 8,
     name: "Pedri",
     shirtName: "Pedri",
     position: "Midfielder",
     role: "Central midfielder",
     nationality: "Spain",
-    countryCode: "ES",
     born: "2002-11-25",
     joined: 2020,
     bio: "The metronome. Wears the shirt of Iniesta and Xavi and somehow doesn't look out of place in it. When Pedri plays, Barça play.",
   },
   {
     slug: "gabriel-jesus",
+    aliases: ["Gabriel Fernando de Jesus"],
     number: 9,
     name: "Gabriel Jesus",
     shirtName: "G. Jesus",
     position: "Forward",
     role: "Centre-forward",
     nationality: "Brazil",
-    countryCode: "BR",
     born: "1997-04-03",
     joined: 2026,
     bio: "Takes the No. 9 after Lewandowski's departure. Not a classic penalty-box striker — he presses relentlessly, drops in to link play and gives the front line a different rhythm.",
   },
   {
     slug: "lamine-yamal",
+    aliases: ["Lamine Yamal Nasraoui Ebana"],
     number: 10,
     name: "Lamine Yamal",
     shirtName: "Lamine Yamal",
     position: "Forward",
     role: "Right winger",
     nationality: "Spain",
-    countryCode: "ES",
     born: "2007-07-13",
     joined: 2014,
     fromAcademy: true,
@@ -142,13 +142,13 @@ export const players: Player[] = [
   },
   {
     slug: "raphinha",
+    aliases: ["Raphael Dias Belloli"],
     number: 11,
     name: "Raphinha",
     shirtName: "Raphinha",
     position: "Forward",
     role: "Left winger",
     nationality: "Brazil",
-    countryCode: "BR",
     born: "1996-12-14",
     joined: 2022,
     captain: true,
@@ -162,7 +162,6 @@ export const players: Player[] = [
     position: "Defender",
     role: "Right-back",
     nationality: "Spain",
-    countryCode: "ES",
     joined: 2026,
     fromAcademy: true,
     bio: "Registered with the first team this summer after impressing with Barça Atlètic. Energetic, attack-minded right-back in the Barça mould.",
@@ -175,7 +174,6 @@ export const players: Player[] = [
     position: "Goalkeeper",
     role: "Goalkeeper",
     nationality: "Poland",
-    countryCode: "PL",
     born: "1990-04-18",
     joined: 2024,
     bio: "Came out of retirement in 2024 and won a domestic treble. The most relaxed man in any dressing room — and a big-game keeper when called upon.",
@@ -188,7 +186,6 @@ export const players: Player[] = [
     position: "Forward",
     role: "Winger / forward",
     nationality: "Germany",
-    countryCode: "DE",
     born: "2002-01-18",
     joined: 2026,
     bio: "Signed from Borussia Dortmund. Explosive over the first ten yards and dangerous running in behind — a genuine option on either wing or through the middle.",
@@ -201,20 +198,19 @@ export const players: Player[] = [
     position: "Defender",
     role: "Centre-back / pivot",
     nationality: "Denmark",
-    countryCode: "DK",
     born: "1996-04-10",
     joined: 2022,
     bio: "Calm, positionally sharp and capable of stepping into midfield. The quiet professional of the back line.",
   },
   {
     slug: "rodri",
+    aliases: ["Rodrigo Hernández", "Rodrigo Hernández Cascante", "Rodrigo"],
     number: 16,
     name: "Rodri",
     shirtName: "Rodri",
     position: "Midfielder",
     role: "Defensive midfielder",
     nationality: "Spain",
-    countryCode: "ES",
     born: "1996-06-22",
     joined: 2026,
     bio: "The summer's statement signing. A Ballon d'Or winner at the base of midfield gives Flick control, cover and a voice that the whole pitch can hear.",
@@ -227,7 +223,6 @@ export const players: Player[] = [
     position: "Forward",
     role: "Left winger",
     nationality: "England",
-    countryCode: "GB-ENG",
     born: "2001-02-24",
     joined: 2026,
     bio: "Arrived from Newcastle as the biggest outlay of the window. Direct, tireless and built for Flick's pressing game.",
@@ -240,7 +235,6 @@ export const players: Player[] = [
     position: "Defender",
     role: "Left-back / centre-back",
     nationality: "Spain",
-    countryCode: "ES",
     born: "2002-02-26",
     joined: 2019,
     fromAcademy: true,
@@ -254,7 +248,6 @@ export const players: Player[] = [
     position: "Forward",
     role: "Right winger",
     nationality: "Sweden",
-    countryCode: "SE",
     born: "2005-11-15",
     joined: 2025,
     bio: "Left-footed wide man signed from Copenhagen. Fearless one-on-one and an ideal understudy — and future partner — for Lamine.",
@@ -267,7 +260,6 @@ export const players: Player[] = [
     position: "Midfielder",
     role: "Attacking midfielder",
     nationality: "Spain",
-    countryCode: "ES",
     born: "1998-05-07",
     joined: 2024,
     fromAcademy: true,
@@ -281,7 +273,6 @@ export const players: Player[] = [
     position: "Midfielder",
     role: "Central midfielder",
     nationality: "Netherlands",
-    countryCode: "NL",
     born: "1997-05-12",
     joined: 2019,
     bio: "Glides past pressure like it isn't there. The longest-serving outfielder of the senior group and one of the dressing room's leaders.",
@@ -294,7 +285,6 @@ export const players: Player[] = [
     position: "Midfielder",
     role: "Defensive midfielder",
     nationality: "Spain",
-    countryCode: "ES",
     born: "2007-05-26",
     joined: 2018,
     fromAcademy: true,
@@ -308,7 +298,6 @@ export const players: Player[] = [
     position: "Defender",
     role: "Right-back",
     nationality: "France",
-    countryCode: "FR",
     born: "1998-11-12",
     joined: 2022,
     bio: "Centre-back by trade, world-class right-back by necessity. Reads danger early and scores the odd unforgettable cup final winner.",
@@ -321,7 +310,6 @@ export const players: Player[] = [
     position: "Defender",
     role: "Centre-back / midfield",
     nationality: "Spain",
-    countryCode: "ES",
     born: "2001-01-09",
     joined: 2021,
     fromAcademy: true,
@@ -335,7 +323,6 @@ export const players: Player[] = [
     position: "Goalkeeper",
     role: "Goalkeeper",
     nationality: "Croatia",
-    countryCode: "HR",
     born: "1995-01-09",
     joined: 2026,
     bio: "Croatia's World Cup shoot-out hero adds experience and depth to the goalkeeping group.",
@@ -348,13 +335,12 @@ export const players: Player[] = [
     position: "Forward",
     role: "Centre-forward",
     nationality: "Egypt",
-    countryCode: "EG",
     joined: 2026,
     bio: "Young striker on the fringes of the first team. Strong in the air and hungry for minutes.",
   },
 ];
 
-export const coach = {
+export const coachProfile: Coach & { role: string } = {
   name: "Hansi Flick",
   role: "Head Coach",
   nationality: "Germany",
@@ -363,8 +349,3 @@ export const coach = {
 };
 
 export const positionOrder: Position[] = ["Goalkeeper", "Defender", "Midfielder", "Forward"];
-
-export const getPlayer = (slug: string) => players.find((p) => p.slug === slug);
-
-export const playersByPosition = (position: Position) =>
-  players.filter((p) => p.position === position).sort((a, b) => a.number - b.number);

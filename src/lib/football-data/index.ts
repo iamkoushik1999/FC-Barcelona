@@ -1,0 +1,233 @@
+import "server-only";
+
+import { cache } from "react";
+import { coachProfile, profiles, type Profile } from "@/data/players";
+import { currentSeasonYear, LIVE } from "@/lib/config";
+import { slugify } from "@/lib/utils";
+import type {
+  Fixture,
+  Live,
+  MatchStatus,
+  Player,
+  Position,
+  Scorer,
+  Squad,
+  StandingRow,
+} from "@/types";
+import type {
+  FDMatch,
+  FDMatchesResponse,
+  FDPerson,
+  FDScorersResponse,
+  FDStandingsResponse,
+  FDTeamResponse,
+} from "./api-types";
+import { fdGet, FootballDataError } from "./client";
+
+/* ------------------------------------------------------------------ helpers */
+
+async function live<T>(load: () => Promise<T>): Promise<Live<T>> {
+  try {
+    return { ok: true, data: await load(), fetchedAt: new Date().toISOString() };
+  } catch (err) {
+    const reason =
+      err instanceof FootballDataError && !process.env.FOOTBALL_DATA_API_KEY
+        ? "missing-key"
+        : err instanceof FootballDataError && (err.status === 403 || err.status === 401)
+          ? "not-in-plan"
+          : "unavailable";
+    console.error("[football-data]", err instanceof Error ? err.message : err);
+    return { ok: false, reason };
+  }
+}
+
+const COMPETITIONS: Record<string, string> = {
+  PD: "LaLiga",
+  CL: "Champions League",
+  CDR: "Copa del Rey",
+  SSC: "Supercopa",
+};
+
+const STATUS: Record<FDMatch["status"], MatchStatus> = {
+  SCHEDULED: "scheduled",
+  TIMED: "scheduled",
+  IN_PLAY: "live",
+  PAUSED: "live",
+  SUSPENDED: "live",
+  FINISHED: "finished",
+  AWARDED: "finished",
+  POSTPONED: "postponed",
+  CANCELLED: "cancelled",
+};
+
+const titleCase = (s: string) =>
+  s
+    .toLowerCase()
+    .split("_")
+    .map((w) => w[0]?.toUpperCase() + w.slice(1))
+    .join(" ");
+
+function roundLabel(m: FDMatch) {
+  const stage = m.stage ?? "";
+  if (stage === "REGULAR_SEASON") return m.matchday ? `Matchday ${m.matchday}` : "League";
+  const base = stage ? titleCase(stage) : "";
+  return m.matchday && /LEAGUE|GROUP/.test(stage) ? `${base} · MD${m.matchday}` : base;
+}
+
+function toFixture(m: FDMatch): Fixture {
+  const home = m.homeTeam.id === LIVE.teamId;
+  const opp = home ? m.awayTeam : m.homeTeam;
+  const status = STATUS[m.status] ?? "scheduled";
+  const { home: h, away: a } = m.score.fullTime;
+  const hasScore = h !== null && a !== null && (status === "live" || status === "finished");
+
+  return {
+    id: String(m.id),
+    competition: COMPETITIONS[m.competition.code] ?? m.competition.name,
+    competitionCode: m.competition.code,
+    round: roundLabel(m),
+    date: m.utcDate,
+    status,
+    // "SCHEDULED" (vs "TIMED") means the kick-off time isn't fixed; the API sends midnight UTC.
+    timeTbc: m.status === "SCHEDULED",
+    opponent: opp.shortName ?? opp.name ?? "TBD",
+    opponentShort: opp.tla ?? (opp.shortName ?? "TBD").slice(0, 3).toUpperCase(),
+    opponentCrest: opp.crest ?? undefined,
+    venue: home ? "home" : "away",
+    stadium: m.venue ?? (home ? "Spotify Camp Nou" : undefined),
+    score: hasScore ? (home ? [h!, a!] : [a!, h!]) : undefined,
+  };
+}
+
+const normalise = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+
+function findProfile(name: string): Profile | undefined {
+  const n = normalise(name);
+  return profiles.find(
+    (p) => normalise(p.name) === n || p.aliases?.some((a) => normalise(a) === n),
+  );
+}
+
+function toPosition(raw?: string | null): Position {
+  const p = (raw ?? "").toLowerCase();
+  if (p.includes("keeper")) return "Goalkeeper";
+  if (p.includes("back") || p.includes("defen")) return "Defender";
+  if (p.includes("midfield")) return "Midfielder";
+  return "Forward";
+}
+
+function toPlayer(person: FDPerson): Player {
+  const profile = findProfile(person.name);
+  const position = profile?.position ?? toPosition(person.position);
+  const joined = person.contract?.start ? Number(person.contract.start.slice(0, 4)) : undefined;
+  return {
+    slug: profile?.slug ?? slugify(person.name),
+    name: profile?.name ?? person.name,
+    shirtName: profile?.shirtName ?? person.name.split(" ").slice(-1)[0],
+    number: person.shirtNumber ?? profile?.number,
+    position,
+    role:
+      profile?.role ??
+      (person.position && person.position !== position ? person.position : position),
+    nationality: person.nationality ?? profile?.nationality ?? "",
+    born: person.dateOfBirth ?? profile?.born,
+    joined: profile?.joined ?? joined,
+    fromAcademy: profile?.fromAcademy,
+    captain: profile?.captain,
+    bio: profile?.bio,
+  };
+}
+
+/* ------------------------------------------------------------------ queries */
+
+/** Every Barça match this season, oldest first. */
+export const getMatches = cache(() =>
+  live(async () => {
+    const res = await fdGet<FDMatchesResponse>(
+      `/teams/${LIVE.teamId}/matches?season=${currentSeasonYear()}`,
+      LIVE.revalidate.matches,
+    );
+    return res.matches.map(toFixture).sort((a, b) => +new Date(a.date) - +new Date(b.date));
+  }),
+);
+
+export const getTable = cache(() =>
+  live(async () => {
+    const res = await fdGet<FDStandingsResponse>(
+      `/competitions/${LIVE.leagueCode}/standings`,
+      LIVE.revalidate.table,
+    );
+    const total = res.standings.find((s) => s.type === "TOTAL") ?? res.standings[0];
+    return total.table.map((r): StandingRow => ({
+      position: r.position,
+      team: r.team.name ?? "",
+      teamShort: r.team.shortName ?? r.team.name ?? "",
+      tla: r.team.tla ?? "",
+      crest: r.team.crest ?? undefined,
+      isBarca: r.team.id === LIVE.teamId,
+      played: r.playedGames,
+      won: r.won,
+      drawn: r.draw,
+      lost: r.lost,
+      goalsFor: r.goalsFor,
+      goalsAgainst: r.goalsAgainst,
+      goalDifference: r.goalDifference,
+      points: r.points,
+      form: (r.form ?? "")
+        .split(",")
+        .filter((x): x is "W" | "D" | "L" => x === "W" || x === "D" || x === "L"),
+    }));
+  }),
+);
+
+/**
+ * Squad from the API. Squads are not part of football-data.org's free plan, so
+ * when the API refuses (or returns an empty squad) we fall back to our profiles
+ * and say so in the UI.
+ */
+export const getSquad = cache(async (): Promise<Squad> => {
+  const res = await live(() =>
+    fdGet<FDTeamResponse>(`/teams/${LIVE.teamId}`, LIVE.revalidate.squad),
+  );
+  const fallback: Squad = {
+    players: profiles.map(({ aliases, ...p }) => p),
+    coach: coachProfile,
+    source: "fallback",
+  };
+  if (!res.ok || !res.data.squad?.length) return fallback;
+
+  const coachName = res.data.coach?.name;
+  return {
+    players: res.data.squad.map(toPlayer),
+    coach:
+      coachName && normalise(coachName) !== normalise(coachProfile.name)
+        ? { name: coachName, nationality: res.data.coach?.nationality ?? undefined }
+        : coachProfile,
+    source: "live",
+  };
+});
+
+export const getPlayer = async (slug: string) =>
+  (await getSquad()).players.find((p) => p.slug === slug);
+
+/** Barça's scorers in LaLiga. Also a paid-plan resource on football-data.org. */
+export const getScorers = cache(() =>
+  live(async () => {
+    const res = await fdGet<FDScorersResponse>(
+      `/competitions/${LIVE.leagueCode}/scorers?limit=100`,
+      LIVE.revalidate.scorers,
+    );
+    return res.scorers
+      .filter((s) => s.team.id === LIVE.teamId)
+      .map((s): Scorer => ({
+        name: s.player.name,
+        goals: s.goals,
+        assists: s.assists ?? undefined,
+      }));
+  }),
+);

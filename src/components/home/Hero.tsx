@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { motion, useScroll, useTransform, useReducedMotion } from "motion/react";
 import { StadiumArt } from "@/components/art/StadiumArt";
 import { Container } from "@/components/ui/Container";
+import { ordinal } from "@/lib/utils";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -29,8 +30,8 @@ export function Hero({
   position,
 }: {
   season: string;
-  points: number;
-  position: number;
+  points?: number;
+  position?: number;
 }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
@@ -68,8 +69,9 @@ export function Hero({
             transition={{ delay: 0.3, duration: 0.8 }}
           >
             <span className="bg-senyera inline-block h-px w-10" />
-            Season {season} · {position === 1 ? "Top of LaLiga" : `${position}th in LaLiga`} ·{" "}
-            {points} pts
+            Season {season}
+            {position !== undefined &&
+              ` · ${position === 1 ? "Top of LaLiga" : `${ordinal(position)} in LaLiga`} · ${points} pts`}
           </motion.p>
 
           <h1 className="text-[17vw] leading-[0.82] font-extrabold sm:text-[11rem] lg:text-[13rem]">

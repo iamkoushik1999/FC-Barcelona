@@ -1,8 +1,7 @@
-import type { Article } from "@/types";
 import { cn } from "@/lib/utils";
 import { StadiumArt } from "./StadiumArt";
 
-type Cover = Article["cover"];
+export type Cover = "stadium" | "stripes" | "trophy" | "pitch" | "night";
 
 /** Generated editorial covers for news articles — one look per category of story. */
 export function CoverArt({ cover, className }: { cover: Cover; className?: string }) {
@@ -32,17 +31,6 @@ function Stripes() {
           />
         ))}
       </g>
-      <text
-        x="40"
-        y="460"
-        fontFamily="var(--font-display), sans-serif"
-        fontSize="300"
-        fontWeight="800"
-        fill="#f4f1ea"
-        opacity="0.9"
-      >
-        26/27
-      </text>
     </svg>
   );
 }
