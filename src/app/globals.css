@@ -89,6 +89,46 @@
     color: var(--color-senyera);
   }
 
+  /*
+   * Buttons. Primary: a square gold block. Secondary: a plain underlined link
+   * that sits beside it. Hover is a simple colour change, nothing animated.
+   */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.2;
+    transition:
+      background-color 0.15s,
+      text-decoration-color 0.15s,
+      color 0.15s;
+  }
+  .btn:disabled {
+    opacity: 0.6;
+  }
+  .btn-primary {
+    padding: 0.85rem 1.5rem;
+    background: var(--color-senyera);
+    color: var(--color-night);
+  }
+  .btn-primary:hover {
+    background: #ffd451;
+  }
+  .btn-ghost {
+    padding: 0.85rem 0.5rem;
+    color: var(--color-chalk);
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.3);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+  .btn-ghost:hover {
+    text-decoration-color: var(--color-chalk);
+  }
+
   /* The vertical blaugrana stripes, used as texture */
   .stripes {
     background-image: repeating-linear-gradient(

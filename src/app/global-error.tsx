@@ -30,7 +30,7 @@ export default function GlobalError({
             <button
               type="button"
               onClick={() => retry()}
-              className="rounded-full bg-[#f4f1ea] px-7 py-3.5 font-mono text-xs tracking-[0.18em] text-[#070b1f] uppercase"
+              className="btn btn-primary"
             >
               Try again
             </button>
@@ -38,7 +38,7 @@ export default function GlobalError({
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/"
-              className="rounded-full border border-white/25 px-7 py-3.5 font-mono text-xs tracking-[0.18em] uppercase"
+              className="btn btn-ghost"
             >
               Home
             </a>

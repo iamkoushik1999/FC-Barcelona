@@ -20,7 +20,7 @@ export function SquadGrid({ players }: { players: Player[] }) {
 
   return (
     <div>
-      <div className="bg-night/85 sticky top-20 z-30 -mx-5 mb-12 border-y border-white/10 px-5 py-3 backdrop-blur-xl sm:mx-0 sm:rounded-full sm:border sm:px-2">
+      <div className="bg-night/85 sticky top-20 z-30 -mx-5 mb-12 border-y border-white/10 px-5 py-3 backdrop-blur-xl sm:mx-0 sm:border sm:px-1.5 sm:py-1.5">
         <div className="flex gap-1 overflow-x-auto" data-lenis-prevent>
           {(["All", ...positionOrder] as const).map((p) => (
             <button
@@ -28,18 +28,11 @@ export function SquadGrid({ players }: { players: Player[] }) {
               onClick={() => setFilter(p)}
               aria-pressed={filter === p}
               className={cn(
-                "relative shrink-0 rounded-full px-5 py-2 font-mono text-xs tracking-[0.15em] uppercase transition-colors",
-                filter === p ? "text-night" : "text-mist hover:text-chalk",
+                "shrink-0 px-4 py-2 text-sm font-bold transition-colors",
+                filter === p ? "bg-senyera text-night" : "text-mist hover:text-chalk",
               )}
             >
-              {filter === p && (
-                <motion.span
-                  layoutId="squad-filter"
-                  className="bg-senyera absolute inset-0 rounded-full"
-                  transition={{ type: "spring", stiffness: 400, damping: 34 }}
-                />
-              )}
-              <span className="relative">{p === "All" ? "Everyone" : `${p}s`}</span>
+              {p === "All" ? "Everyone" : `${p}s`}
             </button>
           ))}
         </div>

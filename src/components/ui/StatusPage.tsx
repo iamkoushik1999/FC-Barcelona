@@ -78,10 +78,8 @@ export function StatusPage({
   );
 }
 
-export const primaryBtn =
-  "bg-chalk text-night hover:bg-senyera inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-mono text-xs tracking-[0.18em] uppercase transition-colors disabled:opacity-60";
-export const secondaryBtn =
-  "hover:border-chalk inline-flex items-center gap-2 rounded-full border border-white/25 px-7 py-3.5 font-mono text-xs tracking-[0.18em] uppercase transition-colors";
+export const primaryBtn = "btn btn-primary";
+export const secondaryBtn = "btn btn-ghost";
 
 export const SECTION_LINKS: StatusLink[] = [
   { href: "/fixtures/", label: "Fixtures", hint: "Live scores, results & the table" },

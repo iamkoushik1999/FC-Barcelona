@@ -92,18 +92,11 @@ export function Hero({
               Fixtures, the squad, every signing and every season — a home for culers, made by one.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link
-                href="/fixtures/"
-                className="group bg-chalk text-night relative overflow-hidden rounded-full px-7 py-3.5 font-mono text-xs font-medium tracking-[0.18em] uppercase"
-              >
-                <span className="bg-senyera ease-out-expo absolute inset-0 translate-y-full transition-transform duration-500 group-hover:translate-y-0" />
-                <span className="relative">Next matches</span>
+              <Link href="/fixtures/" className="btn btn-primary">
+                Fixtures and results
               </Link>
-              <Link
-                href="/squad/"
-                className="hover:border-chalk rounded-full border border-white/25 px-7 py-3.5 font-mono text-xs tracking-[0.18em] uppercase transition-colors duration-300 hover:bg-white/5"
-              >
-                Meet the squad
+              <Link href="/squad/" className="btn btn-ghost">
+                The squad
               </Link>
             </div>
           </motion.div>

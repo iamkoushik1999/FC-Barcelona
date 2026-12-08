@@ -25,7 +25,7 @@ export function FixtureBrowser({ fixtures }: { fixtures: Fixture[] }) {
   return (
     <div>
       <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div role="tablist" className="inline-flex rounded-full border border-white/10 p-1">
+        <div role="tablist" className="inline-flex border border-white/10 p-1">
           {(["upcoming", "results"] as const).map((t) => (
             <button
               key={t}
@@ -33,18 +33,11 @@ export function FixtureBrowser({ fixtures }: { fixtures: Fixture[] }) {
               aria-selected={tab === t}
               onClick={() => setTab(t)}
               className={cn(
-                "relative rounded-full px-6 py-2.5 font-mono text-xs tracking-[0.18em] uppercase transition-colors",
-                tab === t ? "text-night" : "text-mist hover:text-chalk",
+                "px-4 py-2 text-sm font-bold transition-colors",
+                tab === t ? "bg-senyera text-night" : "text-mist hover:text-chalk",
               )}
             >
-              {tab === t && (
-                <motion.span
-                  layoutId="fixture-tab"
-                  className="bg-chalk absolute inset-0 rounded-full"
-                  transition={{ type: "spring", stiffness: 400, damping: 34 }}
-                />
-              )}
-              <span className="relative">
+              <span>
                 {t === "upcoming"
                   ? `Upcoming · ${live.length + upcoming.length}`
                   : `Results · ${results.length}`}
@@ -60,10 +53,10 @@ export function FixtureBrowser({ fixtures }: { fixtures: Fixture[] }) {
               onClick={() => setComp(c)}
               aria-pressed={comp === c}
               className={cn(
-                "rounded-full border px-4 py-1.5 font-mono text-[0.68rem] tracking-[0.15em] uppercase transition-all",
+                "border px-3 py-1.5 text-sm transition-colors",
                 comp === c
-                  ? "border-senyera bg-senyera/10 text-senyera"
-                  : "text-mist border-white/10 hover:border-white/30",
+                  ? "border-senyera text-senyera font-bold"
+                  : "text-mist hover:text-chalk border-white/10 hover:border-white/30",
               )}
             >
               {c}

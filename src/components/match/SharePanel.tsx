@@ -114,12 +114,7 @@ export function SharePanel({ url, text, image, squareImage, fileName }: Props) {
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={nativeShare}
-            disabled={busy}
-            className="bg-chalk text-night hover:bg-senyera inline-flex h-11 items-center gap-2 rounded-full px-5 font-mono text-[0.68rem] tracking-[0.15em] uppercase transition-colors disabled:opacity-60"
-          >
+          <button type="button" onClick={nativeShare} disabled={busy} className="btn btn-primary">
             <LuShare2 className="h-4 w-4" aria-hidden />
             {busy ? "Preparing…" : "Share image"}
           </button>
