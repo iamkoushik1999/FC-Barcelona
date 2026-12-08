@@ -34,7 +34,6 @@ export function NewsCard({ item, featured }: { item: NewsItem; featured?: boolea
               className="ease-out-expo absolute inset-0 transition-transform duration-[1.2s] group-hover:scale-105"
             />
           )}
-          <div className="from-night/60 absolute inset-0 bg-gradient-to-t to-transparent" />
           <span className="bg-night/75 text-senyera absolute top-4 left-4 rounded-full px-3 py-1 font-mono text-[0.62rem] tracking-[0.18em] uppercase backdrop-blur">
             {item.source}
           </span>

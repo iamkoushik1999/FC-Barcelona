@@ -250,7 +250,7 @@ export default async function HomePage() {
 
       {/* Coach */}
       <Container as="section" className="pt-24 sm:pt-32">
-        <Reveal className="from-ink to-night grid gap-8 rounded-3xl border border-white/10 bg-gradient-to-br p-8 sm:p-12 md:grid-cols-[1fr_2fr] md:items-center">
+        <Reveal className="bg-ink grid gap-8 rounded-3xl border border-white/10 p-8 sm:p-12 md:grid-cols-[1fr_2fr] md:items-center">
           <div>
             <p className="eyebrow mb-3">L&apos;entrenador</p>
             <h2 className="text-6xl font-extrabold">{squad.coach.name}</h2>

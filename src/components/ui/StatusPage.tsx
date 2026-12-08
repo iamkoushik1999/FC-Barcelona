@@ -31,10 +31,6 @@ export function StatusPage({
 }) {
   return (
     <section className="grain relative overflow-hidden">
-      <div
-        aria-hidden
-        className="stripes absolute inset-y-0 right-0 w-1/2 [mask-image:linear-gradient(to_left,black,transparent)] opacity-[0.06]"
-      />
       <Container className="relative flex min-h-[85svh] flex-col justify-center pt-32 pb-16">
         <p className="eyebrow mb-4">{eyebrow}</p>
         <h1

@@ -15,13 +15,6 @@ interface Props {
 export function PageHero({ eyebrow, title, catalan, intro, children }: Props) {
   return (
     <section className="grain relative overflow-hidden border-b border-white/10 pt-36 pb-14 sm:pt-44 sm:pb-20">
-      <motion.div
-        aria-hidden
-        className="stripes absolute inset-y-0 right-0 w-[45%] [mask-image:linear-gradient(to_left,black,transparent)] opacity-20"
-        initial={{ x: 80, opacity: 0 }}
-        animate={{ x: 0, opacity: 0.2 }}
-        transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-      />
       {catalan && (
         <span
           aria-hidden

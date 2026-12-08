@@ -47,9 +47,7 @@ export function StandingsTable({ rows, compact }: { rows: StandingRow[]; compact
                 key={r.tla || r.team}
                 className={cn(
                   "transition-colors",
-                  r.isBarca
-                    ? "from-grana/25 via-blau/15 bg-gradient-to-r to-transparent"
-                    : "hover:bg-white/[0.03]",
+                  r.isBarca ? "bg-senyera/10" : "hover:bg-white/[0.03]",
                   gap && "border-t-2 border-dashed border-white/15",
                 )}
               >

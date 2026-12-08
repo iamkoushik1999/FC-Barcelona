@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import type { Season } from "@/types";
 
-/** Points per season, oldest → newest. Champions bars glow gold. */
+/** Points per season, oldest → newest. Title-winning seasons in gold, others in blue. */
 export function SeasonChart({ seasons }: { seasons: Season[] }) {
   const data = [...seasons].reverse();
   const max = 100;
@@ -25,11 +25,7 @@ export function SeasonChart({ seasons }: { seasons: Season[] }) {
                 {s.league === 1 ? "Champions" : `${s.league}${s.league === 2 ? "nd" : "rd"}`}
               </span>
               <motion.div
-                className={
-                  champ
-                    ? "from-grana to-senyera rounded-t-sm bg-gradient-to-t"
-                    : "from-blau-deep to-blau rounded-t-sm bg-gradient-to-t"
-                }
+                className={champ ? "bg-senyera-deep rounded-t-sm" : "bg-blau rounded-t-sm"}
                 initial={{ height: 0 }}
                 whileInView={{ height: `${h}%` }}
                 viewport={{ once: true }}
@@ -51,7 +47,7 @@ export function SeasonChart({ seasons }: { seasons: Season[] }) {
       </div>
       <figcaption className="text-mist mt-5 flex flex-wrap items-center gap-5 font-mono text-[0.65rem] tracking-widest uppercase">
         <span className="flex items-center gap-2">
-          <span className="bg-senyera h-2.5 w-2.5 rounded-sm" /> League champions
+          <span className="bg-senyera-deep h-2.5 w-2.5 rounded-sm" /> League champions
         </span>
         <span className="flex items-center gap-2">
           <span className="bg-blau h-2.5 w-2.5 rounded-sm" /> Other finish

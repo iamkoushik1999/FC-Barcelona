@@ -71,7 +71,7 @@ export function Header() {
                     {isActive(l.href) && (
                       <motion.span
                         layoutId="nav-underline"
-                        className="from-blau via-grana to-senyera absolute inset-x-4 -bottom-0.5 h-0.5 bg-gradient-to-r"
+                        className="bg-senyera absolute inset-x-4 -bottom-0.5 h-0.5"
                         transition={{ type: "spring", stiffness: 380, damping: 32 }}
                       />
                     )}

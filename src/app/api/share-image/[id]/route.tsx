@@ -134,7 +134,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         display: "flex",
         flexDirection: "column",
         position: "relative",
-        background: `radial-gradient(circle at 50% 0%, #16205a 0%, ${C.ink} 45%, ${C.night} 100%)`,
+        background: C.night,
         color: C.chalk,
         fontFamily: "Sans",
         overflow: "hidden",
@@ -156,14 +156,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
           <div key={i} style={{ display: "flex", flex: 1, background: i % 2 ? C.grana : C.blau }} />
         ))}
       </div>
-      <div
-        style={{
-          display: "flex",
-          position: "absolute",
-          inset: 0,
-          background: `linear-gradient(90deg, ${C.night} 35%, rgba(7,11,31,0.2) 100%)`,
-        }}
-      />
       {/* bottom stripe bar */}
       <div
         style={{ display: "flex", position: "absolute", left: 0, right: 0, bottom: 0, height: 12 }}
@@ -322,6 +314,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
               height: 44,
               borderRadius: 44,
               border: `3px solid ${C.senyera}`,
+              // Hard colour stops: draws stripes, not a fade.
               background: `linear-gradient(90deg, ${C.blau} 0%, ${C.blau} 25%, ${C.grana} 25%, ${C.grana} 50%, ${C.blau} 50%, ${C.blau} 75%, ${C.grana} 75%)`,
               alignItems: "center",
               justifyContent: "center",

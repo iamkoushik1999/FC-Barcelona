@@ -8,7 +8,7 @@ export function PlayerCard({ player: p }: { player: Player }) {
   return (
     <Link
       href={`/squad/${p.slug}/`}
-      className="group from-ink to-night ease-out-expo hover:border-senyera/40 relative block overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_30px_60px_-20px_rgba(168,18,62,0.45)]"
+      className="group bg-ink ease-out-expo hover:border-senyera/40 relative block overflow-hidden rounded-2xl border border-white/10 transition-all duration-500 hover:-translate-y-1.5"
     >
       <span
         aria-hidden

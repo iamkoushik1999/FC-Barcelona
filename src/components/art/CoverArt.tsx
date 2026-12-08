@@ -135,7 +135,6 @@ function Night() {
   return (
     <div className="relative h-full w-full">
       <StadiumArt />
-      <div className="from-blau-deep/70 to-grana/40 absolute inset-0 bg-gradient-to-tr via-transparent mix-blend-multiply" />
     </div>
   );
 }

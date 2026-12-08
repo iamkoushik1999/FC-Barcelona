@@ -115,7 +115,6 @@ export default async function PlayerPage({ params }: Props) {
           </div>
           <Reveal delay={0.15} y={50} className="mx-auto w-full max-w-md">
             <div className="relative">
-              <div aria-hidden className="bg-grana/40 absolute inset-[10%] rounded-full blur-3xl" />
               <ShirtArt
                 name={p.shirtName}
                 number={p.number}
