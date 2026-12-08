@@ -14,8 +14,13 @@ type Props = { params: Promise<{ slug: string }> };
 /** Pages are built on first visit and refreshed hourly, so new signings get a page automatically. */
 export const revalidate = 3600;
 
-export async function generateStaticParams() {
-  return (await getSquad()).players.map((p) => ({ slug: p.slug }));
+/**
+ * Not pre-built at deploy: each player page loads stats from the API, and 30+
+ * pages at once would burn the free plan's rate limit. Built on first visit,
+ * then cached.
+ */
+export function generateStaticParams() {
+  return [];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

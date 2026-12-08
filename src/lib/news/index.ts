@@ -32,6 +32,13 @@ const FEEDS: { url: string; source: string; barcaOnly: boolean; limit?: number }
 
 const RELEVANT =
   /barcelona|barça|barca|blaugrana|camp nou|flick|lamine|yamal|raphinha|pedri|cubars|gavi/i;
+/**
+ * This site covers the men's first team. Drop stories about the club's other
+ * sections (basketball, women, youth, futsal…) and betting/odds content.
+ */
+const OFF_TOPIC =
+  /basket|bàsquet|baloncesto|euroleague|euroliga|\bacb\b|iLERNA|futsal|handball|hockey|femen[íi]?|\bwomen|\bliga f\b|youth league|juvenil|barça atl[eè]tic|barca atletic|\bu1[6-9]\b|\bu2[0-3]\b|bet365|betting|\bbets\b|\bodds\b|\bpredictions?\b|\btips\b|casino|\bunder-?\s?(1[6-9]|2[0-3])s?\b|e-?sports/i;
+
 const TRANSFER = /transfer|sign(s|ed|ing)?\b|deal|loan|bid|fee|contract|move to|swoop|target|exit/i;
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@_" });
@@ -106,6 +113,10 @@ async function readFeed(feed: (typeof FEEDS)[number]): Promise<NewsItem[]> {
           new RegExp(`\\s+-\\s+${source.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`),
           "",
         );
+        // The suffix sometimes names a sub-brand (" - The Athletic" under The New York
+        // Times); also drop a trailing " - Name" when it looks like a publisher name
+        // (1–4 capitalised words), so real headlines with a dash are left alone.
+        title = title.replace(/\s+[-–]\s+(?:[A-Z][\w.&'’]*\s?){1,4}$/, "");
       }
       const excerpt =
         feed.source === "Google News" ? undefined : decode(text(item.description)).slice(0, 260);
@@ -124,6 +135,7 @@ async function readFeed(feed: (typeof FEEDS)[number]): Promise<NewsItem[]> {
     })
     .filter((n): n is NewsItem => n !== null)
     .filter((n) => feed.barcaOnly || RELEVANT.test(`${n.title} ${n.excerpt ?? ""}`))
+    .filter((n) => !OFF_TOPIC.test(`${n.title} ${n.excerpt ?? ""}`))
     .slice(0, feed.limit);
 }
 
