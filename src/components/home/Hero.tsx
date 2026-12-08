@@ -77,7 +77,7 @@ export function Hero({
           <h1 className="text-[17vw] leading-[0.82] font-extrabold sm:text-[11rem] lg:text-[13rem]">
             <SplitWord word="Més" delay={0.1} /> <SplitWord word="que" delay={0.18} />
             <br />
-            <span className="to-senyera bg-gradient-to-r from-[#5b9bff] via-[#ff5c8a] bg-clip-text text-transparent">
+            <span className="text-senyera">
               <SplitWord word="un club" delay={0.26} />
             </span>
           </h1>
@@ -109,23 +109,6 @@ export function Hero({
           </motion.div>
         </motion.div>
       </Container>
-
-      <motion.div
-        aria-hidden
-        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 sm:flex"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.6 }}
-      >
-        <span className="text-mist font-mono text-[0.6rem] tracking-[0.3em] uppercase">Scroll</span>
-        <span className="relative h-10 w-px overflow-hidden bg-white/15">
-          <motion.span
-            className="bg-senyera absolute inset-x-0 top-0 h-1/2"
-            animate={{ y: ["-100%", "200%"] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-          />
-        </span>
-      </motion.div>
     </section>
   );
 }

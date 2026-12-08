@@ -23,11 +23,11 @@ export function StadiumArt({ className }: { className?: string }) {
           cx="0"
           cy="0"
           r="1"
-          gradientTransform="translate(160 60) scale(900 700)"
+          gradientTransform="translate(160 40) scale(620 460)"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0" stopColor="#fff6d6" stopOpacity="0.55" />
-          <stop offset="0.4" stopColor="#fff6d6" stopOpacity="0.08" />
+          <stop offset="0" stopColor="#fff6d6" stopOpacity="0.14" />
+          <stop offset="0.4" stopColor="#fff6d6" stopOpacity="0.03" />
           <stop offset="1" stopColor="#fff6d6" stopOpacity="0" />
         </radialGradient>
         <radialGradient
@@ -35,11 +35,11 @@ export function StadiumArt({ className }: { className?: string }) {
           cx="0"
           cy="0"
           r="1"
-          gradientTransform="translate(1440 60) scale(900 700)"
+          gradientTransform="translate(1440 40) scale(620 460)"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0" stopColor="#fff6d6" stopOpacity="0.55" />
-          <stop offset="0.4" stopColor="#fff6d6" stopOpacity="0.08" />
+          <stop offset="0" stopColor="#fff6d6" stopOpacity="0.14" />
+          <stop offset="0.4" stopColor="#fff6d6" stopOpacity="0.03" />
           <stop offset="1" stopColor="#fff6d6" stopOpacity="0" />
         </radialGradient>
         <pattern id="crowd" width="14" height="10" patternUnits="userSpaceOnUse">
@@ -110,21 +110,6 @@ export function StadiumArt({ className }: { className?: string }) {
       {/* Floodlight glows */}
       <rect width="1600" height="900" fill="url(#flood-l)" />
       <rect width="1600" height="900" fill="url(#flood-r)" />
-
-      {/* Mosaic in the stand */}
-      <text
-        x="800"
-        y="470"
-        textAnchor="middle"
-        fontFamily="var(--font-display), sans-serif"
-        fontSize="58"
-        fontWeight="800"
-        letterSpacing="14"
-        fill="#f2c230"
-        opacity="0.09"
-      >
-        MÉS QUE UN CLUB
-      </text>
 
       <rect width="1600" height="900" fill="url(#fade)" />
     </svg>
